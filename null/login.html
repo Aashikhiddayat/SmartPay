@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartPay - Secure Banking Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+    body {
+      background: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    .brand-logo {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: #0f172a;
+    }
+    .highlight {
+      background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #06b6d4;
+      display: inline-block;
+      margin-left: 1px;
+    }
+    .auth-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+    }
+    .tab-header {
+      display: flex;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 30px;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: transparent;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #64748b;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #4f46e5;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+      color: #0f172a;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+      background: #ffffff;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: #4f46e5;
+    }
+    .btn-auth {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+    .sample-creds {
+      margin-top: 1.5rem;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .sample-creds strong { color: #0f172a; }
+    .sample-creds code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="brand-logo">Smart<span class="highlight">Pay</span><span class="brand-dot"></span></div>
+
+  <div class="auth-card">
+    <div class="tab-header">
+      <button type="button" class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+      <button type="button" class="tab-btn" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="form-login" action="/login" method="POST">
+      <label class="form-label">Account Number</label>
+      <input type="text" name="accountNumber" class="form-input" placeholder="e.g. SB-1001" required>
+
+      <label class="form-label">4-Digit Security PIN</label>
+      <input type="password" name="pin" class="form-input" placeholder="••••" maxlength="6" required>
+
+      <button type="submit" class="btn-auth">Sign In to Account</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="form-register" action="/register" method="POST" style="display: none;">
+      <label class="form-label">Account Type</label>
+      <select name="accountType" class="form-select" required>
+        <option value="SAVINGS">Savings Account (4% p.a.)</option>
+        <option value="CURRENT">Current Account (₹20,000 Overdraft)</option>
+      </select>
+
+      <label class="form-label">Choose Account Number</label>
+      <input type="text" name="accountNumber" class="form-input" placeholder="e.g. SB-1003" required>
+
+      <label class="form-label">Full Customer Name</label>
+      <input type="text" name="customerName" class="form-input" placeholder="e.g. Aashik Hiddayat" required>
+
+      <label class="form-label">Set 4-Digit Security PIN</label>
+      <input type="password" name="pin" class="form-input" placeholder="••••" maxlength="6" required>
+
+      <label class="form-label">Initial Deposit Amount (₹)</label>
+      <input type="number" name="initialBalance" class="form-input" placeholder="Min ₹500" min="500" step="any" required>
+
+      <button type="submit" class="btn-auth">Open New Account</button>
+    </form>
+
+    <div class="sample-creds">
+      <div><strong>Default Credentials:</strong></div>
+      <div>• Acc: <code>SB-1001</code> | PIN: <code>1234</code> (Rahul Sharma)</div>
+      <div>• Acc: <code>CA-2001</code> | PIN: <code>5678</code> (Priya Verma)</div>
+    </div>
+  </div>
+
+  <script>
+    function switchAuthTab(type) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (type === 'login') {
+        document.getElementById('form-login').style.display = 'block';
+        document.getElementById('form-register').style.display = 'none';
+        event.target.classList.add('active');
+      } else {
+        document.getElementById('form-login').style.display = 'none';
+        document.getElementById('form-register').style.display = 'block';
+        event.target.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
