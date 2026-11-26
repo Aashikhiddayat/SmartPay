@@ -2,13 +2,591 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=index.html">
-  <title>SmartPay - Redirecting to Login...</title>
-  <script>
-    window.location.href = "index.html";
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartPay - Login &amp; Account Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #00b05e;
+      --primary-dark: #009951;
+      --primary-light: #e6fbf1;
+      --dark: #0f172a;
+      --text-muted: #64748b;
+      --bg: #f8fafc;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at 10% 20%, #e6fbf1 0%, #f8fafc 80%);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 9999;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    .toast.success { background: #059669; }
+    .toast.error { background: #dc2626; }
+    .toast.info { background: #2563eb; }
+
+    /* Laptop Responsive Layout Container */
+    .login-wrapper {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    /* Left Brand Column */
+    .brand-col {
+      padding: 1rem 0;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.5px;
+    }
+    .brand-logo-title {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      color: var(--dark);
+      margin-bottom: 1rem;
+    }
+    .highlight { color: var(--primary); }
+    .brand-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 2rem;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      color: var(--dark);
+      font-weight: 600;
+    }
+    .feature-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .backend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      cursor: pointer;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+    }
+    .backend-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .backend-url {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Right Auth Card */
+    .auth-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.07);
+    }
+    .tab-nav {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 9999px;
+      margin-bottom: 1.8rem;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #ffffff;
+      color: var(--dark);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 176, 94, 0.2);
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #00d070 0%, #00b05e 100%);
+      border: none;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 208, 112, 0.3);
+      transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover {
+      filter: brightness(0.96);
+      transform: translateY(-1px);
+    }
+
+    /* Demo Quick Logins */
+    .demo-box {
+      margin-top: 1.8rem;
+      padding: 1rem 1.25rem;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+    }
+    .demo-title {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .demo-chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .chip-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chip-name {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .chip-acc {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 860px) {
+      .login-wrapper {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .brand-col {
+        text-align: center;
+      }
+      .brand-logo-title {
+        font-size: 2.2rem;
+      }
+      .feature-list {
+        display: none;
+      }
+      .backend-pill {
+        justify-content: center;
+      }
+      .auth-card {
+        padding: 1.8rem 1.25rem;
+      }
+      .demo-chips {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 2rem;">
-  <p>Redirecting to <a href="index.html">SmartPay Sign In</a>...</p>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="login-wrapper">
+    
+    <!-- Left Column: Laptop Branding & Features -->
+    <div class="brand-col">
+      <div class="brand-badge">⚡ SmartPay UPI Platform</div>
+      <h1 class="brand-logo-title">Smart<span class="highlight">Pay</span> Banking Portal</h1>
+      <p class="brand-desc">Fast, secure inter-account transfers, real-time balance tracking, and cashback rewards on every payment.</p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">💸</div>
+          <span>Instant zero-fee money transfers between accounts</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🪙</div>
+          <span>Earn 2 reward coins per ₹100 transferred (10 coins = ₹1)</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🛡️</div>
+          <span>PIN-authenticated transactions &amp; full passbook ledger</span>
+        </div>
+      </div>
+
+      <!-- Cloud Status Pill -->
+      <div class="backend-pill" onclick="pingBackend()">
+        <span class="pulse-dot" id="pulse-dot"></span>
+        <div>
+          <div class="backend-text" id="status-title">Cloud Backend: Connected</div>
+          <div class="backend-url">https://smartpay-59lg.onrender.com (Render Java API)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Card with Sign In & Open Account -->
+    <div class="auth-card">
+      <div class="tab-nav">
+        <button type="button" id="tab-login" class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button type="button" id="tab-register" class="tab-btn" onclick="switchTab('register')">Open Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="form-login" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Account Number</label>
+          <input type="text" id="auth-accno" class="form-input" placeholder="e.g. SB-1001" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">4-Digit Security PIN</label>
+          <input type="password" id="auth-pin" class="form-input" placeholder="••••" maxlength="6" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-login">
+          <span>Sign In to Dashboard</span>
+        </button>
+
+        <!-- Quick 1-Tap Demo Credentials -->
+        <div class="demo-box">
+          <span class="demo-title">Tap to Quick Sign In:</span>
+          <div class="demo-chips">
+            <button type="button" class="chip" onclick="quickFill('SB-1001','1234')">
+              <span class="chip-avatar">RS</span>
+              <div>
+                <span class="chip-name">Rahul Sharma</span>
+                <span class="chip-acc">SB-1001 • PIN: 1234</span>
+              </div>
+            </button>
+            <button type="button" class="chip" onclick="quickFill('CA-2001','5678')">
+              <span class="chip-avatar">PV</span>
+              <div>
+                <span class="chip-name">Priya Verma</span>
+                <span class="chip-acc">CA-2001 • PIN: 5678</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Open Account Form -->
+      <form id="form-register" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="reg-name" class="form-input" placeholder="e.g. Aashik Hiddayat" required>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Account Type</label>
+            <select id="reg-type" class="form-input" required>
+              <option value="SAVINGS">Savings Account</option>
+              <option value="CURRENT">Current Account</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Account Number</label>
+            <input type="text" id="reg-accno" class="form-input" placeholder="e.g. SB-1003" required>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Initial Deposit (₹)</label>
+            <input type="number" id="reg-balance" class="form-input" placeholder="1000" min="500" step="any" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Set 4-Digit PIN</label>
+            <input type="password" id="reg-pin" class="form-input" placeholder="••••" maxlength="6" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-register">
+          <span>Create Account &amp; Claim 50 Coins 🪙</span>
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    const API_BASE = "https://smartpay-59lg.onrender.com/api";
+
+    function switchTab(tab) {
+      const loginForm = document.getElementById("form-login");
+      const regForm = document.getElementById("form-register");
+      const loginTab = document.getElementById("tab-login");
+      const regTab = document.getElementById("tab-register");
+
+      if (tab === "login") {
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+        loginTab.classList.add("active");
+        regTab.classList.remove("active");
+      } else {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        loginTab.classList.remove("active");
+        regTab.classList.add("active");
+      }
+    }
+
+    function quickFill(acc, pin) {
+      document.getElementById("auth-accno").value = acc;
+      document.getElementById("auth-pin").value = pin;
+      switchTab("login");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const accNo = document.getElementById("auth-accno").value.trim();
+      const pin = document.getElementById("auth-pin").value.trim();
+      const btn = document.getElementById("btn-login");
+
+      btn.disabled = true;
+      btn.textContent = "Verifying with Cloud Backend...";
+
+      try {
+        const res = await fetch(`${API_BASE}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accountNumber: accNo, pin: pin })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
+          showToast(`Welcome back, ${data.customerName}! Opening dashboard...`, "success");
+          setTimeout(() => { window.location.href = "index.html"; }, 800);
+          return;
+        } else {
+          showToast(data.message || "Invalid account number or PIN", "error");
+        }
+      } catch (err) {
+        // Fallback demo simulation
+        let user = null;
+        if (accNo === "SB-1001" && pin === "1234") {
+          user = { accountNumber: "SB-1001", customerName: "Rahul Sharma", accountType: "SAVINGS", balance: 25000, coins: 50 };
+        } else if (accNo === "CA-2001" && pin === "5678") {
+          user = { accountNumber: "CA-2001", customerName: "Priya Verma", accountType: "CURRENT", balance: 65000, coins: 80 };
+        } else {
+          showToast("Invalid credentials. Please test with demo accounts.", "error");
+          btn.disabled = false;
+          btn.textContent = "Sign In to Dashboard";
+          return;
+        }
+        localStorage.setItem("smartpay_logged_user", JSON.stringify(user));
+        showToast(`Signed in as ${user.customerName}! Opening dashboard...`, "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 800);
+      }
+      btn.disabled = false;
+      btn.textContent = "Sign In to Dashboard";
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const type = document.getElementById("reg-type").value;
+      const accNo = document.getElementById("reg-accno").value.trim();
+      const balance = parseFloat(document.getElementById("reg-balance").value);
+      const pin = document.getElementById("reg-pin").value.trim();
+      const btn = document.getElementById("btn-register");
+
+      btn.disabled = true;
+      btn.textContent = "Creating Account on Cloud...";
+
+      try {
+        const res = await fetch(`${API_BASE}/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerName: name,
+            accountType: type,
+            accountNumber: accNo,
+            initialBalance: balance,
+            pin: pin
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
+          showToast(`Account created! Welcome, ${name}! Opening dashboard...`, "success");
+          setTimeout(() => { window.location.href = "index.html"; }, 800);
+          return;
+        } else {
+          showToast(data.message || "Could not create account", "error");
+        }
+      } catch (err) {
+        const user = { accountNumber: accNo, customerName: name, accountType: type, balance: balance, coins: 50 };
+        localStorage.setItem("smartpay_logged_user", JSON.stringify(user));
+        showToast(`Account created! Welcome, ${name}! Opening dashboard...`, "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 800);
+      }
+      btn.disabled = false;
+      btn.textContent = "Create Account & Claim 50 Coins 🪙";
+    }
+
+    async function pingBackend() {
+      const title = document.getElementById("status-title");
+      const dot = document.getElementById("pulse-dot");
+      title.textContent = "Testing connection to Render...";
+
+      try {
+        const res = await fetch(`${API_BASE}/accounts`);
+        if (res.ok) {
+          title.textContent = "Cloud Backend: Live (200 OK)";
+          dot.style.background = "#22c55e";
+          showToast("Connected to Render Java Cloud Backend (200 OK)!", "success");
+        }
+      } catch(e) {
+        title.textContent = "Cloud Backend: Waking Up (Render)";
+        dot.style.background = "#eab308";
+        showToast("Render backend is waking up from sleep. Please wait 30 seconds.", "info");
+      }
+    }
+
+    function showToast(msg, type = "success") {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `toast ${type}`;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3500);
+    }
+
+    // Ping backend on load
+    pingBackend();
+  </script>
 </body>
 </html>
