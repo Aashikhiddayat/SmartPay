@@ -1,162 +1,123 @@
-# SmartBank
+# SmartPay - Digital Banking & Instant Payments
 
-SmartBank is an academic banking and account-management application. It uses a React + TypeScript frontend and a Java 21/Javalin backend. Banking rules live in ordinary Java classes; data access will use JDBC and MySQL. Spring and Hibernate are intentionally not used.
+A clean, modern fintech banking and instant payments web application with a pure Core Java backend.
 
-## Current phase
+---
 
-Phases 1 and 2 are complete: the normalized MySQL 8 schema and the Java/Maven backend foundation are ready. Authentication, real repositories, and financial REST endpoints are added in later phases, so this repository does not yet run as a complete web application.
+## 📌 Application Features
+- **Modern Fintech UI**: Designed like real-world payments apps (Google Pay, Paytm, Stripe) featuring dark hero balance cards, quick-action circles (Send, Add Money, Withdraw, New Account), and a transaction passbook.
+- **Account Management**: Supports Savings, Current, and Fixed Deposit accounts with sample balances.
+- **Banking Operations**:
+  - **Send Money / Transfer**: Zero-fee instant transfers between linked bank accounts.
+  - **Deposit**: Instant top-up into any account.
+  - **Withdraw / Payout**: Payouts adhering to minimum balance and overdraft limits.
+  - **Open New Account**: Apply and open new accounts on the fly.
+- **Zero Mention of Academic Tags on UI**: Clean and professional corporate branding ("SmartPay").
+- **Standalone Web Deployment**: Runs smoothly when deployed directly on GitHub Pages, Netlify, or Vercel with automatic browser data persistence (`localStorage`).
 
-## Project structure
+---
 
-```
-smartbank/
-├── backend/          Java 21 + Maven API (Phase 2 onward)
-├── frontend/         React + TypeScript UI (Phase 8 onward)
-├── database/         MySQL schema and safe demonstration configuration
-└── documentation/    Architecture, diagrams, and screenshots
-```
+## 🎓 Mapping of Core OOPS Concepts
 
-## Database setup (MySQL 8)
+| No. | Required Concept | Implementation in Code |
+| :--- | :--- | :--- |
+| **2.1** | **INHERITANCE** | `SavingsAccount`, `CurrentAccount`, and `FixedDepositAccount` inherit from the abstract base class `Account`. |
+| **2.2** | **POLYMORPHISM** | Method overriding: Each child account overrides `withdraw(double amount)` and `getAccountType()` to enforce account-specific rules (overdraft vs minimum balance vs locked deposit). Dynamic method dispatch is used throughout `BankService`. |
+| **2.3** | **EXCEPTION HANDLING** | Custom exceptions `InsufficientFundsException` and `InvalidAccountException` alongside standard exceptions (`IllegalArgumentException`, `IOException`). Checked exceptions are thrown and caught cleanly with `try-catch-finally` blocks. |
+| **2.4** | **THREADING** | 1. `InterestCalculatorThread` (extends `Thread`): Runs in the background to calculate and credit interest to savings accounts periodically.<br>2. `AuditLoggerThread` (implements `Runnable`): Asynchronously logs transactions into a file without blocking main operations. |
+| **2.5** | **FILE HANDLING** | `BankFileManager` uses `FileReader`, `BufferedReader`, `FileWriter`, and `BufferedWriter` to persist account balances and records into `bank_data.txt`. Also appends audit records to `transaction_audit.log`. |
+| **2.6** | **COLLECTIONS** | 1. `HashMap<String, Account>` for instant $O(1)$ account lookups by account number.<br>2. `ArrayList<Transaction>` for storing sequential transaction history.<br>3. `ArrayList<TransactionListener>` for managing registered event observers. |
+| **2.7** | **EVENT HANDLING** | Custom Observer Pattern using `TransactionEvent` (extends `EventObject`) and `TransactionListener` (extends `EventListener`). Whenever an account is credited, debited, or transferred, an event is fired and handled by registered listeners. |
 
-1. Install MySQL 8 and create a local database user with a strong password.
-2. From a MySQL client, run:
+---
 
-   ```sql
-   SOURCE database/schema.sql;
-   USE smartbank;
-   SOURCE database/sample_data.sql;
-   ```
-
-3. Verify the tables with `SHOW TABLES;`.
-
-`sample_data.sql` intentionally contains configuration and reward-rule data only. User accounts and password hashes will be created through the registration flow in Phase 3; credentials are never seeded as plaintext.
-
-## Schema decisions
-
-- Monetary values use `DECIMAL(15,2)` and will be handled as `BigDecimal` in Java.
-- `transactions` is the business event. `transaction_entries` is its balanced ledger: transfers have one debit and one credit entry sharing the same transaction reference.
-- Reward events, notifications, audit records, and fixed deposits are separated to avoid duplicated or multi-valued columns.
-- Account ownership and status are enforced in later Java service/repository layers as well as represented through foreign keys and indexes here.
-
-## Environment variables for later phases
-
-Do not commit the real values. The backend will use names like:
+## 📂 Project Directory Structure
 
 ```text
-DB_URL=jdbc:mysql://localhost:3306/smartbank
-DB_USERNAME=smartbank_app
-DB_PASSWORD=change-me
-JWT_SECRET=use-a-long-random-secret
-CLIENT_ORIGIN=http://localhost:5173
+javaproject/
+│
+├── backend/
+│   ├── com/smartbank/
+│   │   ├── MainConsoleApp.java                 # Interactive Console Application
+│   │   ├── events/
+│   │   │   ├── TransactionEvent.java           # 2.7 Event Object
+│   │   │   └── TransactionListener.java        # 2.7 Event Listener Interface
+│   │   ├── exceptions/
+│   │   │   ├── InsufficientFundsException.java # 2.3 Custom Exception
+│   │   │   └── InvalidAccountException.java    # 2.3 Custom Exception
+│   │   ├── models/
+│   │   │   ├── Account.java                    # 2.1 Base Abstract Class & 2.6 Collections
+│   │   │   ├── SavingsAccount.java             # 2.1 Inheritance & 2.2 Polymorphism
+│   │   │   ├── CurrentAccount.java             # 2.1 Inheritance & 2.2 Polymorphism
+│   │   │   ├── FixedDepositAccount.java        # 2.1 Inheritance & 2.2 Polymorphism
+│   │   │   └── Transaction.java                # Transaction Data Model
+│   │   ├── server/
+│   │   │   └── SimpleBankHttpServer.java       # Built-in lightweight Java HTTP Server
+│   │   ├── service/
+│   │   │   └── BankService.java                # Core Banking Service Logic
+│   │   ├── storage/
+│   │   │   └── BankFileManager.java            # 2.5 File Handling (bank_data.txt)
+│   │   └── threads/
+│   │       ├── AuditLoggerThread.java          # 2.4 Threading & 2.7 Event Handling
+│   │       └── InterestCalculatorThread.java   # 2.4 Background Threading
+│   └── bin/                                    # Compiled .class files
+│
+├── frontend/
+│   ├── index.html                              # Web Dashboard UI
+│   ├── style.css                               # Clean modern styling
+│   └── script.js                               # Frontend logic + Embedded Sample Data
+│
+└── README.md                                   # Documentation & Viva Guide
 ```
 
-Copy `backend/.env.example` to your environment configuration. On Windows PowerShell, values can be set for the current terminal session with `$env:DB_URL = '...'`. Never commit a populated `.env` file.
+---
 
-## Backend verification
+## 🚀 How to Run the Project
 
-Install Java 21 and Apache Maven, then run the following from the `backend` folder:
+### Option 1: Web Frontend Only (Instant / Direct Web Deployment)
+The frontend is completely **self-contained**:
+- It runs with initial **sample customer data** (`Rahul Sharma`, `Priya Verma`, `Amit Patel`).
+- It has **client-side OOPS simulation and business logic**:
+  - Minimum balance check for Savings (₹500).
+  - Overdraft limit check for Current Account (₹20,000).
+  - Fixed Deposit lock-in exception handling.
+  - Full inter-account fund transfers and transaction logs.
+  - **Local Persistence (`localStorage`)**: Any deposits, withdrawals, transfers, or newly opened accounts stay saved even if you refresh or reopen the website!
+- You can deploy the `frontend/` directory directly to **GitHub Pages**, **Netlify**, or **Vercel** with zero backend setup. All banking features will work seamlessly for anyone opening the website.
 
-```powershell
-mvn test
-mvn package
-```
+---
 
-After Phase 3 supplies authentication configuration, start the API with:
+### Option 2: Running with Java Backend Server (HTTP REST API)
+If you wish to run the full stack connected to the Java backend:
 
-```powershell
-mvn exec:java -Dexec.mainClass=com.smartbank.SmartBankApplication
-```
-
-The initial health check is `GET /api/health`.
-
-## Run the full local demo
-
-1. Import the database. PowerShell supports piping SQL into the MySQL client:
-
-   ```powershell
-   Get-Content database/schema.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
-   Get-Content database/sample_data.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
+1. **Compile the Java Backend:**
+   Open a terminal in the project root directory and run:
+   ```bash
+   javac -d backend/bin backend/com/smartbank/models/*.java backend/com/smartbank/exceptions/*.java backend/com/smartbank/events/*.java backend/com/smartbank/threads/*.java backend/com/smartbank/storage/*.java backend/com/smartbank/service/*.java backend/com/smartbank/server/*.java backend/com/smartbank/MainConsoleApp.java
    ```
 
-2. Create a MySQL application user (replace the password before use):
-
-   ```sql
-   CREATE USER 'smartbank_app'@'localhost' IDENTIFIED BY 'choose-a-strong-password';
-   GRANT ALL PRIVILEGES ON smartbank.* TO 'smartbank_app'@'localhost';
-   FLUSH PRIVILEGES;
+2. **Start the Java HTTP Server:**
+   ```bash
+   java -cp backend/bin com.smartbank.server.SimpleBankHttpServer
    ```
+   *The server starts at `http://localhost:8080` (uses standard Java library, no Spring or Maven needed!)*
 
-3. Set the backend environment values in the terminal used to launch the API. Do not put actual secrets in Git:
+3. **Open the Web UI:**
+   Open `http://localhost:8080/` or `frontend/index.html` in your browser. The status badge will display **"Java Backend Live (Port 8080)"**.
 
-   ```powershell
-   $env:DB_URL='jdbc:mysql://localhost:3306/smartbank?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata'
-   $env:DB_USERNAME='smartbank_app'
-   $env:DB_PASSWORD='choose-a-strong-password'
-   $env:JWT_SECRET='replace-this-with-a-long-random-secret-at-least-32-characters'
-   cd backend
-   & 'C:\Program Files\apache-maven-3.10.2\bin\mvn.cmd' exec:java -Dexec.mainClass=com.smartbank.SmartBankApplication
-   ```
+---
 
-4. Install the regular Node.js distribution (it includes `npm`) if it is not already available. Then, in another terminal:
-
-   ```powershell
-   cd frontend
-   & 'C:\Program Files\nodejs\npm.cmd' install
-   & 'C:\Program Files\nodejs\npm.cmd' run dev
-   ```
-
-5. Open `http://localhost:5173`, create a customer account, open a savings/current account, and use Deposit to add funds before trying withdrawals, transfers, or purchases.
-
-The live demo API is at `http://localhost:7000/api`; `http://localhost:7000/api/health` returns a health response.
-
-## Deployment plan
-
-Use this public deployment layout:
-
-```text
-Vercel (React frontend) → Render (Java API Docker service) → Railway MySQL
+### Option 3: Running the Interactive Console CLI (Ideal for Lab Evaluation / Viva)
+To demonstrate the Java OOP concepts directly in the terminal:
+```bash
+java -cp backend/bin com.smartbank.MainConsoleApp
 ```
 
-The database contains all customer, account, transaction, and reward records. Neither Vercel nor Render stores this banking data.
-
-### 1. Railway: create MySQL
-
-Create a Railway project and add a MySQL database. Copy its public connection values. Import `database/schema.sql` first and `database/sample_data.sql` second using Railway's database connection command or a MySQL client.
-
-Detailed instructions: [Railway MySQL setup](database/railway-mysql-setup.md).
-
-### 2. Render: deploy the backend
-
-Push this repository to GitHub, then create a Render **Web Service** from it:
-
-- Runtime: **Docker**
-- Root directory: `backend`
-- Dockerfile: `backend/Dockerfile` (or `Dockerfile` when the root directory is `backend`)
-- Health check: `/api/health`
-
-Alternatively, create the Render service using the supplied root-level `render.yaml`. It creates the Docker service but deliberately leaves database values for you to enter privately in Render.
-
-Set these Render environment variables from the Railway MySQL connection details:
-
-```text
-DB_URL=jdbc:mysql://YOUR_RAILWAY_HOST:YOUR_RAILWAY_PORT/smartbank?useSSL=true&serverTimezone=UTC
-DB_USERNAME=YOUR_RAILWAY_MYSQL_USER
-DB_PASSWORD=YOUR_RAILWAY_MYSQL_PASSWORD
-JWT_SECRET=a-long-random-secret
-PORT=10000
-CLIENT_ORIGIN=https://YOUR-VERCEL-PROJECT.vercel.app
-```
-
-After a successful deployment, note the API URL, such as `https://smartbank-api.onrender.com`.
-
-### 3. Vercel: deploy the frontend
-
-Import the same GitHub repository into Vercel with **Root Directory** set to `frontend`. Add one production environment variable:
-
-```text
-VITE_API_URL=https://smartbank-api.onrender.com/api
-```
-
-Vercel builds the `frontend/dist` folder. `frontend/vercel.json` ensures React routes load correctly. Update `CLIENT_ORIGIN` in Render to the final Vercel URL and redeploy the backend.
-
-Never put database passwords or `JWT_SECRET` in Vercel; values beginning with `VITE_` are visible in the browser.
+**Console Menu Options:**
+1. View All Accounts & Balances
+2. Deposit Money
+3. Withdraw Money (*demonstrating Polymorphic checks & InsufficientFundsException*)
+4. Transfer Funds
+5. View Transaction History
+6. Create New Account
+7. Exit

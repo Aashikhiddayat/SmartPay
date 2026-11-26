@@ -1,1 +1,267 @@
-<div id="root"></div><script type="module" src="/src/main.tsx"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartPay - Digital Banking & Instant Payments</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Toast Notification Alert -->
+  <div id="toast" class="toast"></div>
+
+  <!-- App Wrapper (Fintech Web App Frame) -->
+  <div class="app-layout">
+    
+    <!-- Top Navigation Bar -->
+    <header class="top-header">
+      <div class="header-container">
+        <div class="brand">
+          <div class="brand-text-logo">
+            <span class="brand-logo-text">Smart<span class="highlight">Pay</span></span>
+            <span class="brand-dot"></span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="server-status">
+            <span class="status-pulse"></span>
+            <span id="backend-status-text">Network Connected</span>
+          </div>
+          <div class="user-profile-badge">
+            <div class="avatar">AH</div>
+            <div class="user-meta">
+              <span class="user-name">Verified User</span>
+              <span class="user-tier">Premium Account</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="main-content">
+      
+      <!-- Quick Hero & Total Balance Card -->
+      <section class="balance-hero">
+        <div class="hero-card">
+          <div class="hero-left">
+            <span class="balance-subtitle">Net Available Balance</span>
+            <div class="balance-display">
+              <span class="currency-symbol">₹</span>
+              <span id="total-holdings" class="balance-number">0.00</span>
+            </div>
+            <div class="hero-tags">
+              <span class="tag-pill" id="total-accounts-pill">2 Active Accounts</span>
+              <span class="tag-pill">Direct Fast Transfers</span>
+            </div>
+          </div>
+          <div class="hero-right">
+            <button class="action-circle-btn" onclick="openOperation('transfer')">
+              <span class="action-icon">↗</span>
+              <span>Send</span>
+            </button>
+            <button class="action-circle-btn" onclick="openOperation('deposit')">
+              <span class="action-icon">↙</span>
+              <span>Add Money</span>
+            </button>
+            <button class="action-circle-btn" onclick="openOperation('withdraw')">
+              <span class="action-icon">↘</span>
+              <span>Withdraw</span>
+            </button>
+            <button class="action-circle-btn" onclick="openOperation('create')">
+              <span class="action-icon">+</span>
+              <span>New Account</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accounts Carousel / Horizontal Cards -->
+      <section class="section-block">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Your Linked Accounts</h2>
+            <p class="section-sub">Savings and Current Portfolios</p>
+          </div>
+          <button class="btn-text" onclick="loadAccounts()">↻ Refresh Data</button>
+        </div>
+
+        <div class="accounts-slider" id="accounts-container">
+          <!-- Dynamically populated payment account cards -->
+        </div>
+      </section>
+
+      <!-- Operations & Transactions Grid -->
+      <div class="two-column-grid">
+        
+        <!-- Left: Quick Action Panel / Forms -->
+        <div class="grid-card payment-box">
+          <div class="card-title-bar">
+            <h3 id="panel-title">Payment Services</h3>
+            <div class="pill-tabs">
+              <button class="pill-btn active" id="tab-btn-transfer" onclick="switchTab('transfer')">Transfer</button>
+              <button class="pill-btn" id="tab-btn-deposit" onclick="switchTab('deposit')">Add Funds</button>
+              <button class="pill-btn" id="tab-btn-withdraw" onclick="switchTab('withdraw')">Payout</button>
+              <button class="pill-btn" id="tab-btn-create" onclick="switchTab('create')">Open New</button>
+            </div>
+          </div>
+
+          <!-- Transfer Funds Form (UPI / Bank Transfer style) -->
+          <form id="form-transfer" class="action-form" onsubmit="handleTransfer(event)">
+            <div class="form-instruction">
+              <span class="inst-icon">💸</span>
+              <span>Instant zero-fee transfer between linked bank accounts.</span>
+            </div>
+            
+            <div class="input-field">
+              <label>Pay From (Source Account)</label>
+              <select id="transfer-from" class="form-select" required></select>
+            </div>
+
+            <div class="input-field">
+              <label>Transfer To (Beneficiary Account)</label>
+              <select id="transfer-to" class="form-select" required></select>
+            </div>
+
+            <div class="input-field">
+              <label>Enter Amount</label>
+              <div class="amount-input-box">
+                <span class="prefix">₹</span>
+                <input type="number" id="transfer-amount" class="form-input amount-big" placeholder="0.00" min="1" step="any" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-pay primary-gradient">Send Payment Now</button>
+          </form>
+
+          <!-- Deposit / Add Money Form -->
+          <form id="form-deposit" class="action-form hidden" onsubmit="handleDeposit(event)">
+            <div class="form-instruction">
+              <span class="inst-icon">💳</span>
+              <span>Top up balance via card, netbanking or UPI deposit.</span>
+            </div>
+
+            <div class="input-field">
+              <label>Deposit Into</label>
+              <select id="deposit-account" class="form-select" required></select>
+            </div>
+
+            <div class="input-field">
+              <label>Amount to Add</label>
+              <div class="amount-input-box">
+                <span class="prefix">₹</span>
+                <input type="number" id="deposit-amount" class="form-input amount-big" placeholder="0.00" min="1" step="any" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-pay green-gradient">Complete Deposit</button>
+          </form>
+
+          <!-- Withdraw Form -->
+          <form id="form-withdraw" class="action-form hidden" onsubmit="handleWithdraw(event)">
+            <div class="form-instruction">
+              <span class="inst-icon">🏧</span>
+              <span>Direct payout to external bank or cash withdrawal.</span>
+            </div>
+
+            <div class="input-field">
+              <label>Withdraw From</label>
+              <select id="withdraw-account" class="form-select" required></select>
+            </div>
+
+            <div class="input-field">
+              <label>Withdrawal Amount</label>
+              <div class="amount-input-box">
+                <span class="prefix">₹</span>
+                <input type="number" id="withdraw-amount" class="form-input amount-big" placeholder="0.00" min="1" step="any" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-pay orange-gradient">Request Withdrawal</button>
+          </form>
+
+          <!-- Create Account Form -->
+          <form id="form-create" class="action-form hidden" onsubmit="handleCreateAccount(event)">
+            <div class="form-instruction">
+              <span class="inst-icon">✨</span>
+              <span>Apply for a new high-yield savings or current account.</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="input-field">
+                <label>Account Portfolio Type</label>
+                <select id="create-type" class="form-select" required>
+                  <option value="SAVINGS">Savings Account (4% p.a.)</option>
+                  <option value="CURRENT">Current Account (₹20,000 Overdraft)</option>
+                </select>
+              </div>
+
+              <div class="input-field">
+                <label>Account Holder Name</label>
+                <input type="text" id="create-name" class="form-input" placeholder="e.g. Aashik Hiddayat" required>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="input-field">
+                <label>Account Reference Number</label>
+                <input type="text" id="create-accno" class="form-input" placeholder="e.g. SB-1004" required>
+              </div>
+
+              <div class="input-field">
+                <label>Initial Deposit (₹)</label>
+                <input type="number" id="create-balance" class="form-input" placeholder="5000" min="500" step="any" required>
+              </div>
+            </div>
+
+            <div class="input-field hidden" id="group-tenure">
+              <label>Lock-in Tenure (Months)</label>
+              <input type="number" id="create-tenure" class="form-input" placeholder="12" value="12" min="1">
+            </div>
+
+            <button type="submit" class="btn-pay purple-gradient">Open Account Instantly</button>
+          </form>
+        </div>
+
+        <!-- Right: Recent Activity / Transaction Passbook -->
+        <div class="grid-card activity-box">
+          <div class="card-title-bar">
+            <div>
+              <h3>Recent Transactions</h3>
+              <p class="section-sub">Real-time payment history</p>
+            </div>
+            <select id="filter-history-account" class="select-chip" onchange="renderTransactions()">
+              <option value="ALL">All Accounts</option>
+            </select>
+          </div>
+
+          <div class="transaction-timeline" id="transaction-history-container">
+            <!-- Dynamic transactions -->
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Bottom Footer -->
+    <footer class="app-footer">
+      <div class="footer-content">
+        <p>© 2026 SmartPay Financial Technologies. All rights reserved.</p>
+        <div class="security-badges">
+          <span>⚡ Instant Settlement</span>
+          <span>💳 Direct UPI & IMPS</span>
+          <span>✓ 100% Reliable Payouts</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

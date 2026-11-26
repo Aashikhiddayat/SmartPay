@@ -1,0 +1,147 @@
+package com.smartbank.service;
+
+import com.smartbank.events.TransactionEvent;
+import com.smartbank.events.TransactionListener;
+import com.smartbank.exceptions.InsufficientFundsException;
+import com.smartbank.exceptions.InvalidAccountException;
+import com.smartbank.models.*;
+import com.smartbank.storage.BankFileManager;
+import com.smartbank.threads.AuditLoggerThread;
+import com.smartbank.threads.InterestCalculatorThread;
+
+import java.util.*;
+
+// Central Bank Service orchestrating all operations
+// Uses Collections, Exception Handling, Event Handling, File Handling & Threading
+public class BankService {
+    // Concept 2.6: Collections (HashMap for storing accounts and ArrayList for listeners)
+    private Map<String, Account> accounts;
+    private List<TransactionListener> listeners;
+    private InterestCalculatorThread interestThread;
+
+    public BankService() {
+        this.accounts = new HashMap<>();
+        this.listeners = new ArrayList<>();
+
+        // Register default audit logger listener (Concept 2.7: Event Handling)
+        registerListener(new AuditLoggerThread());
+
+        // Try to load accounts from file or load sample data
+        Map<String, Account> loaded = BankFileManager.loadAccountsFromFile();
+        if (!loaded.isEmpty()) {
+            this.accounts.putAll(loaded);
+        } else {
+            initSampleData();
+            BankFileManager.saveAccountsToFile(accounts);
+        }
+
+        // Start background interest thread (Concept 2.4: Threading)
+        this.interestThread = new InterestCalculatorThread(this.accounts);
+        this.interestThread.setDaemon(true);
+        this.interestThread.start();
+    }
+
+    // Concept 2.6: Collections - Sample Data creation
+    private void initSampleData() {
+        // Sample Savings Account
+        SavingsAccount sa = new SavingsAccount("SB-1001", "Rahul Sharma", 25000.00);
+        sa.addTransaction(new Transaction("TXN10001", "DEPOSIT", 25000.00, "2026-11-20 10:15:00", "Initial Account Opening Balance"));
+        accounts.put(sa.getAccountNumber(), sa);
+
+        // Sample Current Account
+        CurrentAccount ca = new CurrentAccount("CA-2001", "Priya Verma", 65000.00);
+        ca.addTransaction(new Transaction("TXN10002", "DEPOSIT", 65000.00, "2026-11-21 11:30:00", "Initial Business Current Balance"));
+        accounts.put(ca.getAccountNumber(), ca);
+    }
+
+    // Concept 2.7: Event Handling - Register listeners
+    public void registerListener(TransactionListener listener) {
+        listeners.add(listener);
+    }
+
+    // Concept 2.7: Event Handling - Fire Event
+    private void notifyListeners(String accNo, String type, double amount, String details) {
+        TransactionEvent event = new TransactionEvent(this, accNo, type, amount, details);
+        for (TransactionListener listener : listeners) {
+            listener.onTransactionOccurred(event);
+        }
+    }
+
+    // Concept 2.6: Collections - get all accounts
+    public Collection<Account> getAllAccounts() {
+        return accounts.values();
+    }
+
+    // Concept 2.3: Exception Handling - check account exists
+    public Account getAccount(String accountNumber) throws InvalidAccountException {
+        Account acc = accounts.get(accountNumber);
+        if (acc == null) {
+            throw new InvalidAccountException("Account number " + accountNumber + " not found!");
+        }
+        return acc;
+    }
+
+    // Deposit Money
+    public void deposit(String accountNumber, double amount) throws InvalidAccountException {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Deposit amount must be positive.");
+        }
+        Account acc = getAccount(accountNumber);
+        acc.deposit(amount);
+        BankFileManager.saveAccountsToFile(accounts);
+        notifyListeners(accountNumber, "DEPOSIT", amount, "Deposited Rs. " + amount);
+    }
+
+    // Withdraw Money (demonstrating Polymorphism & Exceptions)
+    public void withdraw(String accountNumber, double amount) throws InvalidAccountException, InsufficientFundsException {
+        Account acc = getAccount(accountNumber);
+        // Polymorphic call: executes SavingsAccount/CurrentAccount/FD specific logic
+        acc.withdraw(amount);
+        BankFileManager.saveAccountsToFile(accounts);
+        notifyListeners(accountNumber, "WITHDRAW", amount, "Withdrawn Rs. " + amount);
+    }
+
+    // Transfer Funds between two accounts
+    public void transfer(String fromAccNo, String toAccNo, double amount) throws InvalidAccountException, InsufficientFundsException {
+        if (fromAccNo.equalsIgnoreCase(toAccNo)) {
+            throw new IllegalArgumentException("Source and destination accounts cannot be the same.");
+        }
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Transfer amount must be positive.");
+        }
+
+        Account source = getAccount(fromAccNo);
+        Account dest = getAccount(toAccNo);
+
+        // Withdraw from sender (polymorphic check)
+        source.withdraw(amount);
+
+        // Deposit to receiver
+        dest.deposit(amount);
+
+        // Add special transaction notes
+        String txId = "TRF" + (int)(Math.random() * 90000 + 10000);
+        source.addTransaction(new Transaction(txId, "TRANSFER_OUT", amount, "Transferred to " + dest.getAccountNumber() + " (" + dest.getCustomerName() + ")"));
+        dest.addTransaction(new Transaction(txId, "TRANSFER_IN", amount, "Received from " + source.getAccountNumber() + " (" + source.getCustomerName() + ")"));
+
+        BankFileManager.saveAccountsToFile(accounts);
+        notifyListeners(fromAccNo, "TRANSFER", amount, "Transferred Rs. " + amount + " to " + toAccNo);
+    }
+
+    // Create New Account
+    public void createAccount(String type, String accNo, String name, double initialBalance, int tenure) {
+        Account acc;
+        if ("SAVINGS".equalsIgnoreCase(type)) {
+            acc = new SavingsAccount(accNo, name, initialBalance);
+        } else if ("CURRENT".equalsIgnoreCase(type)) {
+            acc = new CurrentAccount(accNo, name, initialBalance);
+        } else {
+            acc = new FixedDepositAccount(accNo, name, initialBalance, tenure > 0 ? tenure : 12);
+        }
+        String txId = "TXN" + (int)(Math.random() * 90000 + 10000);
+        acc.addTransaction(new Transaction(txId, "OPENING_BALANCE", initialBalance, "Account opening balance"));
+        accounts.put(accNo, acc);
+        BankFileManager.saveAccountsToFile(accounts);
+        notifyListeners(accNo, "CREATE_ACCOUNT", initialBalance, "New " + type + " Account created for " + name);
+    }
+}
