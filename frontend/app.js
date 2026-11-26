@@ -1,20 +1,18 @@
-// SmartPay - Modern Fintech Client Application
-// Communicates directly with deployed Java REST Backend on Render: https://smartpay-59lg.onrender.com
+// SmartPay - Modern Fintech Payments App
+// Communicates with Render Java Backend: https://smartpay-59lg.onrender.com
 
 const API_BASE = "https://smartpay-59lg.onrender.com/api";
 
-// Active user session state
 let currentUser = null;
 let allAccounts = [];
-let isBackendLive = false;
-let currentPassbookFilter = "ALL";
+let currentHistoryFilter = "ALL";
 
 // App Initialization
 document.addEventListener("DOMContentLoaded", () => {
-  // Check backend health immediately on startup
+  // Test backend connection
   checkBackendHealth(false);
 
-  // Restore user session if saved
+  // Check saved session
   const saved = localStorage.getItem("smartpay_logged_user");
   if (saved) {
     try {
@@ -31,62 +29,34 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==========================================
-// BACKEND HEALTH & CONNECTIVITY CHECKER
+// BACKEND HEALTH TESTER
 // ==========================================
 async function checkBackendHealth(userInitiated = false) {
-  const pill = document.getElementById("nav-backend-pill");
-  const pillLabel = document.getElementById("pill-backend-label");
-  const authTitle = document.getElementById("auth-status-title");
-  const authSub = document.getElementById("auth-status-sub");
-  const cardBadge = document.getElementById("card-backend-status");
+  const authText = document.getElementById("auth-status-text");
+  const footerText = document.getElementById("footer-backend-status");
+  const footerPulse = document.getElementById("footer-pulse");
 
-  if (pillLabel) pillLabel.textContent = "Connecting to Cloud...";
-  if (authTitle) authTitle.textContent = "Checking Cloud Connection...";
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 6000);
+  if (authText) authText.textContent = "Checking Cloud Connection...";
+  if (footerText) footerText.textContent = "Checking Render Backend...";
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
     const res = await fetch(`${API_BASE}/accounts`, { signal: controller.signal });
-    clearTimeout(timeoutId);
+    clearTimeout(timeout);
 
     if (res.ok) {
-      isBackendLive = true;
-      if (pill) {
-        pill.classList.remove("offline");
-        pillLabel.textContent = "Cloud Backend Live (Render)";
-      }
-      if (authTitle) {
-        authTitle.textContent = "Cloud Backend Connected";
-        authSub.textContent = "smartpay-59lg.onrender.com • 200 OK";
-      }
-      if (cardBadge) {
-        cardBadge.textContent = "Live Cloud API";
-        cardBadge.className = "health-badge";
-      }
-      if (userInitiated) {
-        showToast("Connected to Render Cloud Backend! (200 OK)", "success");
-      }
+      if (authText) authText.textContent = "● Backend Live (Render)";
+      if (footerText) footerText.textContent = "● Connected to Render Cloud Backend (200 OK)";
+      if (footerPulse) footerPulse.style.background = "#22c55e";
+      if (userInitiated) showToast("Backend is online and connected! (Render 200 OK)", "success");
       return;
     }
   } catch (err) {
-    clearTimeout(timeoutId);
-    isBackendLive = false;
-    if (pill) {
-      pill.classList.add("offline");
-      pillLabel.textContent = "Backend Sleeping / Offline";
-    }
-    if (authTitle) {
-      authTitle.textContent = "Backend Offline / Waking Up";
-      authSub.textContent = "Render free tier wakes up in 30-50s";
-    }
-    if (cardBadge) {
-      cardBadge.textContent = "Connecting...";
-      cardBadge.className = "health-badge offline";
-    }
-    if (userInitiated) {
-      showToast("Backend waking up (Render cold-start). Please wait a few seconds.", "info");
-    }
+    if (authText) authText.textContent = "○ Backend Sleeping / Connecting...";
+    if (footerText) footerText.textContent = "○ Backend Waking Up (Render spins down after inactivity)";
+    if (footerPulse) footerPulse.style.background = "#eab308";
+    if (userInitiated) showToast("Backend is waking up (Render free tier). Wait 30 seconds.", "info");
   }
 }
 
@@ -101,15 +71,15 @@ function showAuthLayout() {
 function showAppLayout() {
   document.getElementById("view-auth").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
-  navigateTo("overview");
+  navigateTo("home");
   updateUI();
 }
 
 function switchAuthTab(tab) {
   const loginForm = document.getElementById("form-login");
   const regForm = document.getElementById("form-register");
-  const loginBtn = document.getElementById("tab-btn-login");
-  const regBtn = document.getElementById("tab-btn-register");
+  const loginBtn = document.getElementById("tab-login-btn");
+  const regBtn = document.getElementById("tab-register-btn");
 
   if (tab === "login") {
     loginForm.classList.remove("hidden");
@@ -131,7 +101,7 @@ function quickFill(acc, pin) {
 }
 
 // ==========================================
-// SUB-PAGE NAVIGATION (No Alerts, Clean Pages)
+// SUBPAGE NAVIGATION (No Alerts, Clean Pages)
 // ==========================================
 function navigateTo(pageName) {
   if (!currentUser && pageName !== "auth") {
@@ -139,23 +109,17 @@ function navigateTo(pageName) {
     return;
   }
 
-  // Update section visibility
-  document.querySelectorAll(".content-section").forEach(sec => sec.classList.remove("active"));
-  const targetSec = document.getElementById(`page-${pageName}`);
-  if (targetSec) targetSec.classList.add("active");
+  // Switch subpages
+  document.querySelectorAll(".subpage").forEach(sec => sec.classList.remove("active"));
+  const target = document.getElementById(`page-${pageName}`);
+  if (target) target.classList.add("active");
 
-  // Update desktop navbar links
-  document.querySelectorAll(".nav-link").forEach(btn => {
+  // Switch navigation tabs
+  document.querySelectorAll(".nav-tab-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.page === pageName);
   });
 
-  // Update mobile bottom nav items
-  document.querySelectorAll(".mob-nav-item").forEach(item => {
-    item.classList.toggle("active", item.dataset.page === pageName);
-  });
-
-  // Specific page hooks
-  if (pageName === "passbook") {
+  if (pageName === "history") {
     renderPassbook();
   } else if (pageName === "rewards") {
     updateRewardsPage();
@@ -176,7 +140,7 @@ async function executeLogin(e) {
   const submitBtn = document.getElementById("btn-login-submit");
 
   submitBtn.disabled = true;
-  submitBtn.textContent = "Verifying Credentials...";
+  submitBtn.textContent = "Verifying...";
 
   try {
     const res = await fetch(`${API_BASE}/login`, {
@@ -223,7 +187,7 @@ async function executeLogin(e) {
         ]
       };
     } else {
-      showToast("Invalid credentials. Please test with demo accounts.", "error");
+      showToast("Invalid credentials. Please test with demo accounts below.", "error");
       submitBtn.disabled = false;
       submitBtn.textContent = "Sign In to SmartPay";
       return;
@@ -249,7 +213,7 @@ async function executeRegister(e) {
   const regBtn = document.getElementById("btn-reg-submit");
 
   regBtn.disabled = true;
-  regBtn.textContent = "Creating Account on Cloud...";
+  regBtn.textContent = "Creating Account...";
 
   try {
     const res = await fetch(`${API_BASE}/register`, {
@@ -272,7 +236,7 @@ async function executeRegister(e) {
       loadUserData();
       loadAllAccounts();
       regBtn.disabled = false;
-      regBtn.textContent = "Create Account & Claim 50 Coins 🪙";
+      regBtn.textContent = "Open Account & Claim 50 Coins 🪙";
       return;
     } else {
       showToast(data.message || "Registration failed", "error");
@@ -296,7 +260,7 @@ async function executeRegister(e) {
   }
 
   regBtn.disabled = false;
-  regBtn.textContent = "Create Account & Claim 50 Coins 🪙";
+  regBtn.textContent = "Open Account & Claim 50 Coins 🪙";
 }
 
 function userLogout() {
@@ -317,7 +281,7 @@ async function loadUserData(showFeedback = false) {
       const data = await res.json();
       currentUser = data;
       localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
-      if (showFeedback) showToast("Account statement updated", "success");
+      if (showFeedback) showToast("Passbook updated from cloud", "success");
     }
   } catch (err) {}
   updateUI();
@@ -341,7 +305,7 @@ function populateBeneficiaries() {
 
   const others = allAccounts.filter(a => a.accountNumber !== currentUser.accountNumber);
   if (others.length === 0) {
-    sel.innerHTML = `<option value="">No other accounts registered yet</option>`;
+    sel.innerHTML = `<option value="">No other accounts available</option>`;
   } else {
     others.forEach(a => {
       sel.innerHTML += `<option value="${a.accountNumber}">${a.accountNumber} - ${a.customerName} (${a.accountType})</option>`;
@@ -350,7 +314,7 @@ function populateBeneficiaries() {
 }
 
 // ==========================================
-// UI SYNCHRONIZATION
+// UI UPDATES
 // ==========================================
 function updateUI() {
   if (!currentUser) return;
@@ -360,22 +324,20 @@ function updateUI() {
   const cleanName = (currentUser.customerName || "user").toLowerCase().replace(/[^a-z0-9]/g, '');
   const upiId = `${cleanName}@smartpay`;
 
-  // Navbar elements
+  // Header
   document.getElementById("avatar-initials").textContent = getInitials(currentUser.customerName);
   document.getElementById("nav-user-name").textContent = currentUser.customerName;
-  document.getElementById("nav-user-acc").textContent = currentUser.accountNumber;
-  document.getElementById("display-coins-nav").textContent = coins;
+  document.getElementById("nav-user-upi").textContent = upiId;
+  document.getElementById("display-coins").textContent = coins;
 
-  // Overview Hero Card
+  // Home Screen
   document.getElementById("display-balance").textContent = `₹${balance.toLocaleString("en-IN", {minimumFractionDigits: 2})}`;
-  document.getElementById("display-upi-id").textContent = upiId;
-  document.getElementById("overview-acc-type").textContent = `${currentUser.accountType} Account`;
-  document.getElementById("overview-coins-display").textContent = `${coins} Coins`;
-  document.getElementById("overview-cashback-val").textContent = `₹${(coins / 10).toFixed(2)}`;
-  document.getElementById("card-session-acc").textContent = currentUser.accountNumber;
+  document.getElementById("display-acc-tag").textContent = `${currentUser.accountType} Account • ${currentUser.accountNumber}`;
+  document.getElementById("strip-upi-text").textContent = upiId;
 
-  // Render Recent Transactions (Top 4)
-  renderOverviewRecentTxns();
+  // Balance Popup
+  document.getElementById("popup-balance-amount").textContent = `₹${balance.toLocaleString("en-IN", {minimumFractionDigits: 2})}`;
+  document.getElementById("popup-acc-details").textContent = `${currentUser.accountNumber} • ${currentUser.accountType} Account`;
 }
 
 function getInitials(name) {
@@ -384,83 +346,50 @@ function getInitials(name) {
   return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase();
 }
 
-function renderOverviewRecentTxns() {
-  const container = document.getElementById("overview-txns-list");
-  if (!container) return;
-  container.innerHTML = "";
-
-  const txns = (currentUser && currentUser.transactions) ? currentUser.transactions.slice(0, 4) : [];
-  if (txns.length === 0) {
-    container.innerHTML = "<p style='color:#64748b;font-size:0.85rem;padding:0.75rem 0;'>No transactions logged yet.</p>";
-    return;
-  }
-
-  txns.forEach(t => {
-    const isCredit = t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING");
-    const item = document.createElement("div");
-    item.className = "tx-row";
-    item.innerHTML = `
-      <div class="tx-left">
-        <div class="tx-icon-pill ${isCredit ? 'credit' : 'debit'}">
-          ${isCredit ? '↓' : '↑'}
-        </div>
-        <div>
-          <div class="tx-title">${t.type.replace('_', ' ')}</div>
-          <div class="tx-sub">${t.timestamp} • ${t.description}</div>
-        </div>
-      </div>
-      <div class="tx-amount ${isCredit ? 'credit' : 'debit'}">
-        ${isCredit ? '+' : '-'}₹${Number(t.amount).toLocaleString("en-IN", {minimumFractionDigits: 2})}
-      </div>
-    `;
-    container.appendChild(item);
-  });
-}
-
 // ==========================================
-// PASSBOOK PAGE RENDERING & FILTERING
+// PASSBOOK RENDERING & FILTERING
 // ==========================================
 function filterPassbook(filter, btn) {
-  currentPassbookFilter = filter;
-  document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+  currentHistoryFilter = filter;
+  document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
   if (btn) btn.classList.add("active");
   renderPassbook();
 }
 
 function renderPassbook() {
-  const container = document.getElementById("full-passbook-list");
+  const container = document.getElementById("passbook-list");
   if (!container) return;
   container.innerHTML = "";
 
   const txns = (currentUser && currentUser.transactions) ? currentUser.transactions : [];
   let filtered = txns;
 
-  if (currentPassbookFilter === "CREDIT") {
-    filtered = txns.filter(t => t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING"));
-  } else if (currentPassbookFilter === "DEBIT") {
+  if (currentHistoryFilter === "CREDIT") {
+    filtered = txns.filter(t => t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING") || t.type.includes("REWARD"));
+  } else if (currentHistoryFilter === "DEBIT") {
     filtered = txns.filter(t => t.type.includes("WITHDRAW") || t.type.includes("OUT") || t.type.includes("TRANSFER"));
   }
 
   if (filtered.length === 0) {
-    container.innerHTML = "<p style='color:#64748b;font-size:0.88rem;text-align:center;padding:2rem;'>No matching transactions found.</p>";
+    container.innerHTML = "<p style='color:#64748b;font-size:0.85rem;text-align:center;padding:2rem;'>No transactions recorded yet.</p>";
     return;
   }
 
   filtered.forEach(t => {
-    const isCredit = t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING");
+    const isCredit = t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING") || t.type.includes("REWARD");
     const item = document.createElement("div");
-    item.className = "tx-row";
+    item.className = "history-item-row";
     item.innerHTML = `
-      <div class="tx-left">
-        <div class="tx-icon-pill ${isCredit ? 'credit' : 'debit'}">
+      <div class="history-item-left">
+        <div class="tx-bullet ${isCredit ? 'in' : 'out'}">
           ${isCredit ? '↓' : '↑'}
         </div>
         <div>
-          <div class="tx-title">${t.type.replace('_', ' ')}</div>
-          <div class="tx-sub">${t.timestamp} • Ref: ${t.id || 'N/A'} • ${t.description}</div>
+          <div class="tx-name">${t.type.replace('_', ' ')}</div>
+          <div class="tx-date">${t.timestamp} &bull; ${t.description}</div>
         </div>
       </div>
-      <div class="tx-amount ${isCredit ? 'credit' : 'debit'}">
+      <div class="tx-val ${isCredit ? 'in' : 'out'}">
         ${isCredit ? '+' : '-'}₹${Number(t.amount).toLocaleString("en-IN", {minimumFractionDigits: 2})}
       </div>
     `;
@@ -469,15 +398,15 @@ function renderPassbook() {
 }
 
 // ==========================================
-// REWARDS HUB PAGE & REDEMPTION
+// REWARDS HUB & REDEMPTION
 // ==========================================
 function updateRewardsPage() {
   if (!currentUser) return;
   const coins = currentUser.coins !== undefined ? currentUser.coins : 50;
   const cash = (coins / 10).toFixed(2);
 
-  document.getElementById("rewards-hub-coins").textContent = `${coins} Coins`;
-  document.getElementById("rewards-hub-cash").textContent = `Equivalent to ₹${cash} Real Cash Balance`;
+  document.getElementById("rewards-coins-val").textContent = `${coins} Coins`;
+  document.getElementById("rewards-cash-val").textContent = `Worth ₹${cash} in Real Cash Balance`;
 }
 
 async function redeemCoinsToBalance() {
@@ -532,13 +461,13 @@ function updateQrPage() {
   const cleanName = (currentUser.customerName || "user").toLowerCase().replace(/[^a-z0-9]/g, '');
   const upiId = `${cleanName}@smartpay`;
 
-  document.getElementById("qr-user-name").textContent = currentUser.customerName;
-  document.getElementById("qr-upi-id").textContent = upiId;
-  document.getElementById("qr-acc-num").textContent = `${currentUser.accountNumber} • ${currentUser.accountType} Account`;
+  document.getElementById("qr-name").textContent = currentUser.customerName;
+  document.getElementById("qr-upi").textContent = upiId;
+  document.getElementById("qr-acc-badge").textContent = `${currentUser.accountNumber} • ${currentUser.accountType} Account`;
 }
 
 function copyUpiId() {
-  const upi = document.getElementById("display-upi-id").textContent;
+  const upi = document.getElementById("strip-upi-text").textContent;
   navigator.clipboard.writeText(upi);
   showToast("UPI ID copied to clipboard!", "success");
 }
@@ -556,7 +485,7 @@ async function executeTransfer(e) {
   const btn = document.getElementById("btn-transfer-submit");
 
   if (!toAcc) {
-    showToast("Please choose a beneficiary account", "error");
+    showToast("Please select a beneficiary account", "error");
     return;
   }
 
@@ -571,22 +500,22 @@ async function executeTransfer(e) {
     });
     const data = await res.json();
     if (data.success) {
-      showToast(`Payment of ₹${amount} sent successfully! Coins earned 🪙`, "success");
+      showToast(`Payment of ₹${amount} sent! Coins earned 🪙`, "success");
       document.getElementById("transfer-amount").value = "";
       document.getElementById("transfer-note").value = "";
       loadUserData();
-      navigateTo("overview");
+      navigateTo("home");
       btn.disabled = false;
-      btn.textContent = "Confirm & Send Money";
+      btn.textContent = "Pay Securely";
       return;
     } else {
       showToast(data.message || "Transfer failed", "error");
     }
   } catch (err) {
     if (currentUser.balance < amount) {
-      showToast("Insufficient Balance for transfer!", "error");
+      showToast("Insufficient Balance!", "error");
       btn.disabled = false;
-      btn.textContent = "Confirm & Send Money";
+      btn.textContent = "Pay Securely";
       return;
     }
 
@@ -606,11 +535,11 @@ async function executeTransfer(e) {
     document.getElementById("transfer-amount").value = "";
     document.getElementById("transfer-note").value = "";
     updateUI();
-    navigateTo("overview");
+    navigateTo("home");
   }
 
   btn.disabled = false;
-  btn.textContent = "Confirm & Send Money";
+  btn.textContent = "Pay Securely";
 }
 
 async function executeDeposit(e) {
@@ -670,7 +599,7 @@ async function executeWithdraw(e) {
     }
   } catch (err) {
     if (currentUser.balance < amount) {
-      showToast("Insufficient Balance for cash payout!", "error");
+      showToast("Insufficient Balance for cash out!", "error");
       return;
     }
     currentUser.balance -= amount;
@@ -698,8 +627,13 @@ function openWithdrawModal() {
   document.getElementById("modal-withdraw").classList.add("active");
 }
 
+function openBalanceModal() {
+  updateUI();
+  document.getElementById("modal-balance").classList.add("active");
+}
+
 function openBillModal(biller) {
-  showToast(`Preparing payment for ${biller}...`, "info");
+  showToast(`Initiating payment for ${biller}...`, "info");
   setTimeout(() => navigateTo("send"), 500);
 }
 
