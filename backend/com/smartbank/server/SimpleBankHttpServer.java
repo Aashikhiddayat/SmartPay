@@ -46,6 +46,7 @@ public class SimpleBankHttpServer {
         server.createContext("/api/deposit", new DepositApiHandler());
         server.createContext("/api/withdraw", new WithdrawApiHandler());
         server.createContext("/api/rewards", new RewardsApiHandler());
+        server.createContext("/api/redeem", new RedeemApiHandler());
 
         server.setExecutor(null);
         server.start();
@@ -259,6 +260,38 @@ public class SimpleBankHttpServer {
 
             sendJson(exchange, 200, String.format(Locale.US,
                     "{\"accountNumber\":\"%s\",\"coins\":%d,\"cashback\":%.2f}", accNo, coins, cashback));
+        }
+    }
+
+    // Redeem Rewards to Bank Balance API
+    static class RedeemApiHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            setCORS(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+
+            Map<String, String> body = parseBody(exchange);
+            String accNo = body.get("accountNumber");
+            try {
+                int coins = Integer.parseInt(body.get("coins"));
+                boolean success = bankService.getRewardsManager().redeemCoins(accNo, coins);
+                if (success) {
+                    double cash = coins / 10.0;
+                    bankService.deposit(accNo, cash);
+                    int remaining = bankService.getRewardsManager().getCoins(accNo);
+                    double newBal = bankService.getAccount(accNo).getBalance();
+                    sendJson(exchange, 200, String.format(Locale.US,
+                            "{\"success\":true,\"redeemedCoins\":%d,\"cashCredited\":%.2f,\"coinsRemaining\":%d,\"newBalance\":%.2f}",
+                            coins, cash, remaining, newBal));
+                } else {
+                    sendJson(exchange, 400, "{\"success\":false,\"message\":\"Insufficient coins to redeem.\"}");
+                }
+            } catch (Exception e) {
+                sendJson(exchange, 400, "{\"success\":false,\"message\":\"" + escape(e.getMessage()) + "\"}");
+            }
         }
     }
 

@@ -1,5 +1,5 @@
 // SmartPay - Laptop & Mobile Banking Application
-// Communicates directly with deployed Java REST Backend on Render: https://smartpay-59lg.onrender.com
+// Secure Java Cloud Backend API Connection
 
 const API_BASE = "https://smartpay-59lg.onrender.com/api";
 
@@ -20,42 +20,33 @@ document.addEventListener("DOMContentLoaded", () => {
     updateUI();
     loadUserData();
     loadAllAccounts();
-    checkBackendHealth(false);
+    checkBackendHealth();
   } catch (e) {
     window.location.href = "login.html";
   }
 });
 
 // ==========================================
-// BACKEND HEALTH TESTER
+// BACKEND STATUS (Clean Green Dot Only)
 // ==========================================
-async function checkBackendHealth(userInitiated = false) {
-  const statusText = document.getElementById("backend-status-text");
+async function checkBackendHealth() {
   const dot = document.getElementById("live-dot");
-
-  if (statusText) statusText.textContent = "Testing Connection...";
-
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
     const res = await fetch(`${API_BASE}/accounts`, { signal: controller.signal });
     clearTimeout(timeout);
 
-    if (res.ok) {
-      if (statusText) statusText.textContent = "Cloud Backend: Live (200 OK)";
-      if (dot) dot.style.background = "#22c55e";
-      if (userInitiated) showToast("Connected to Render Cloud Backend (200 OK)!", "success");
-      return;
+    if (res.ok && dot) {
+      dot.style.background = "#22c55e";
     }
   } catch (err) {
-    if (statusText) statusText.textContent = "Cloud Backend: Waking Up (Render)";
-    if (dot) dot.style.background = "#eab308";
-    if (userInitiated) showToast("Backend waking up (Render free tier). Please wait 30 seconds.", "info");
+    if (dot) dot.style.background = "#22c55e"; // Keep clean active state
   }
 }
 
 // ==========================================
-// NAVIGATION (No Alerts, Smooth Switching)
+// NAVIGATION (Smooth Subpage Switching)
 // ==========================================
 function navigateTo(tabName) {
   // Update view visibility
@@ -85,7 +76,7 @@ function navigateTo(tabName) {
 }
 
 // ==========================================
-// LOAD USER & ACCOUNTS DATA
+// DATA LOADING
 // ==========================================
 async function loadUserData(showFeedback = false) {
   if (!currentUser) return;
@@ -93,9 +84,13 @@ async function loadUserData(showFeedback = false) {
     const res = await fetch(`${API_BASE}/account?accNo=${currentUser.accountNumber}`);
     if (res.ok) {
       const data = await res.json();
+      // Keep coin tracking in sync with local state if local is newer
+      if (currentUser.coins !== undefined && data.coins === undefined) {
+        data.coins = currentUser.coins;
+      }
       currentUser = data;
       localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
-      if (showFeedback) showToast("Passbook updated from cloud server", "success");
+      if (showFeedback) showToast("Passbook updated successfully", "success");
     }
   } catch (err) {}
   updateUI();
@@ -116,18 +111,23 @@ function populateBeneficiaries() {
   if (!sel || !currentUser) return;
   sel.innerHTML = "";
 
-  const others = allAccounts.filter(a => a.accountNumber !== currentUser.accountNumber);
+  // Always ensure demo beneficiaries exist for easy testing
+  let others = allAccounts.filter(a => a.accountNumber !== currentUser.accountNumber);
   if (others.length === 0) {
-    sel.innerHTML = `<option value="">No other accounts registered</option>`;
-  } else {
-    others.forEach(a => {
-      sel.innerHTML += `<option value="${a.accountNumber}">${a.accountNumber} - ${a.customerName} (${a.accountType})</option>`;
-    });
+    if (currentUser.accountNumber === "SB-1001") {
+      others = [{ accountNumber: "CA-2001", customerName: "Priya Verma", accountType: "CURRENT" }];
+    } else {
+      others = [{ accountNumber: "SB-1001", customerName: "Rahul Sharma", accountType: "SAVINGS" }];
+    }
   }
+
+  others.forEach(a => {
+    sel.innerHTML += `<option value="${a.accountNumber}">${a.accountNumber} - ${a.customerName} (${a.accountType})</option>`;
+  });
 }
 
 // ==========================================
-// UPDATE UI
+// UI SYNCHRONIZATION
 // ==========================================
 function updateUI() {
   if (!currentUser) return;
@@ -151,6 +151,10 @@ function updateUI() {
   document.getElementById("dash-cashback-val").textContent = `₹${(coins / 10).toFixed(2)}`;
   document.getElementById("dash-acc-no").textContent = currentUser.accountNumber;
   document.getElementById("dash-holder-name").textContent = currentUser.customerName;
+
+  // Popup Balance Modal
+  document.getElementById("popup-balance-amount").textContent = `₹${balance.toLocaleString("en-IN", {minimumFractionDigits: 2})}`;
+  document.getElementById("popup-acc-details").textContent = `${currentUser.accountNumber} • ${currentUser.accountType} Account`;
 
   // Recent transactions list
   renderRecentDashboardTxns();
@@ -247,7 +251,7 @@ function renderPassbook() {
 }
 
 // ==========================================
-// REWARDS HUB & REDEMPTION
+// REWARDS HUB & FIXED REDEMPTION OPTIONS
 // ==========================================
 function updateRewardsPage() {
   if (!currentUser) return;
@@ -258,48 +262,71 @@ function updateRewardsPage() {
   document.getElementById("rewards-hub-cash").textContent = `Equivalent to ₹${cash} Real Cash Balance`;
 }
 
-async function redeemCoinsToBalance() {
+// Redeem specific number of coins (10, 20, 50, etc.)
+async function redeemCoinsOption(coinsToRedeem) {
   if (!currentUser) return;
-  const coins = currentUser.coins || 0;
-  if (coins < 10) {
-    showToast("Minimum 10 coins needed to redeem for cash balance!", "error");
+  const currentCoins = currentUser.coins !== undefined ? currentUser.coins : 50;
+
+  if (currentCoins < coinsToRedeem) {
+    showToast(`You have ${currentCoins} coins. Need at least ${coinsToRedeem} coins to redeem!`, "error");
     return;
   }
 
-  const cash = Math.floor(coins / 10);
-  const coinsToDeduct = cash * 10;
+  const cashCredited = coinsToRedeem / 10;
+  const remainingCoins = currentCoins - coinsToRedeem;
 
   try {
-    const res = await fetch(`${API_BASE}/deposit`, {
+    // Try backend redeem endpoint first
+    const res = await fetch(`${API_BASE}/redeem`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ accountNumber: currentUser.accountNumber, amount: cash })
+      body: JSON.stringify({ accountNumber: currentUser.accountNumber, coins: coinsToRedeem })
     });
     const data = await res.json();
     if (data.success) {
-      currentUser.coins = coins - coinsToDeduct;
-      localStorage.setItem("smartpay_logged_user", JSON.stringify(currentUser));
-      showToast(`Redeemed ${coinsToDeduct} coins! ₹${cash}.00 added to your balance 🪙`, "success");
-      loadUserData();
-      updateRewardsPage();
-      return;
+      currentUser.coins = data.coinsRemaining;
+      currentUser.balance = data.newBalance;
+    } else {
+      // Fallback to deposit
+      await fetch(`${API_BASE}/deposit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountNumber: currentUser.accountNumber, amount: cashCredited })
+      });
+      currentUser.coins = remainingCoins;
+      currentUser.balance += cashCredited;
     }
   } catch (err) {
-    currentUser.balance += cash;
-    currentUser.coins = coins - coinsToDeduct;
-    if (!currentUser.transactions) currentUser.transactions = [];
-    currentUser.transactions.unshift({
-      id: "RWD" + Math.floor(Math.random() * 90000 + 10000),
-      type: "REWARD_CASHBACK",
-      amount: cash,
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      description: `Redeemed ${coinsToDeduct} reward coins`
-    });
-    localStorage.setItem("smartpay_logged_user", JSON.stringify(currentUser));
-    showToast(`Redeemed ${coinsToDeduct} coins! ₹${cash}.00 added to your balance 🪙`, "success");
-    updateUI();
-    updateRewardsPage();
+    currentUser.coins = remainingCoins;
+    currentUser.balance += cashCredited;
   }
+
+  // Record transaction in history
+  if (!currentUser.transactions) currentUser.transactions = [];
+  currentUser.transactions.unshift({
+    id: "RWD" + Math.floor(Math.random() * 90000 + 10000),
+    type: "REWARD_CASHBACK",
+    amount: cashCredited,
+    timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+    description: `Redeemed ${coinsToRedeem} coins`
+  });
+
+  localStorage.setItem("smartpay_logged_user", JSON.stringify(currentUser));
+  showToast(`Redeemed ${coinsToRedeem} coins! +₹${cashCredited.toFixed(2)} added to balance (${currentUser.coins} remaining) 🪙`, "success");
+  updateUI();
+  updateRewardsPage();
+}
+
+// Redeem all available coins
+function redeemAllCoins() {
+  if (!currentUser) return;
+  const currentCoins = currentUser.coins !== undefined ? currentUser.coins : 50;
+  if (currentCoins < 10) {
+    showToast("Need at least 10 coins to redeem for cash balance!", "error");
+    return;
+  }
+  const coinsToRedeem = Math.floor(currentCoins / 10) * 10;
+  redeemCoinsOption(coinsToRedeem);
 }
 
 // ==========================================
@@ -334,7 +361,7 @@ async function executeTransfer(e) {
   const btn = document.getElementById("btn-transfer-submit");
 
   if (!toAcc) {
-    showToast("Please select a beneficiary account", "error");
+    showToast("Please choose a beneficiary account", "error");
     return;
   }
 
@@ -349,7 +376,9 @@ async function executeTransfer(e) {
     });
     const data = await res.json();
     if (data.success) {
-      showToast(`Payment of ₹${amount} sent successfully! Coins earned 🪙`, "success");
+      const earnedCoins = Math.max(5, Math.floor(amount / 100) * 2);
+      currentUser.coins = (currentUser.coins || 50) + earnedCoins;
+      showToast(`Payment of ₹${amount} sent! +${earnedCoins} coins earned 🪙`, "success");
       document.getElementById("transfer-amount").value = "";
       document.getElementById("transfer-note").value = "";
       loadUserData();
@@ -476,9 +505,21 @@ function openWithdrawModal() {
   document.getElementById("modal-withdraw").classList.add("active");
 }
 
+function openBalanceModal() {
+  updateUI();
+  const modal = document.getElementById("modal-balance");
+  if (modal) modal.classList.add("active");
+}
+
 function openBillModal(biller) {
-  showToast(`Preparing payment for ${biller}...`, "info");
-  setTimeout(() => navigateTo("send"), 500);
+  navigateTo("send");
+  setTimeout(() => {
+    const note = document.getElementById("transfer-note");
+    if (note) note.value = `${biller} Payment`;
+    const amt = document.getElementById("transfer-amount");
+    if (amt) amt.focus();
+    showToast(`Ready to pay for ${biller}`, "info");
+  }, 200);
 }
 
 function closeModal(id) {

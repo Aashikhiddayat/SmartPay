@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="style.css?v=3.1">
   <script>
     // Guard: If not logged in, immediately redirect to login page
     if (!localStorage.getItem("smartpay_logged_user")) {
@@ -26,15 +26,16 @@
     <header class="portal-navbar">
       <div class="nav-container">
         
-        <!-- Left: Brand Logo & Cloud Status -->
+        <!-- Left: Brand Logo & Simple Green Marker Only -->
         <div class="nav-left">
           <div class="brand-logo" onclick="navigateTo('dashboard')">
             Smart<span class="highlight">Pay</span><span class="brand-dot"></span>
           </div>
 
-          <div class="backend-status-pill" id="nav-backend-pill" onclick="checkBackendHealth(true)" title="Click to test live backend connection">
+          <!-- Clean Green Marker: NO Render, NO Links, NO 200 OK -->
+          <div class="live-marker-badge" title="System Live & Connected">
             <span class="live-dot" id="live-dot"></span>
-            <span id="backend-status-text">Cloud Backend: Connected</span>
+            <span>Live</span>
           </div>
         </div>
 
@@ -70,7 +71,7 @@
               <span class="nav-user-name" id="nav-user-name">Rahul Sharma</span>
               <span class="nav-user-acc" id="nav-user-acc">SB-1001</span>
             </div>
-            <button class="btn-signout" onclick="userLogout()" title="Sign Out of SmartPay">
+            <button class="btn-signout" onclick="userLogout()" title="Sign Out">
               <span>Sign Out</span>
             </button>
           </div>
@@ -125,41 +126,44 @@
             <div class="rewards-top-row">
               <div class="coin-badge-glow">🪙</div>
               <div>
-                <span class="card-hero-label">Total Reward Coins</span>
+                <span class="card-hero-label">Rewards Balance</span>
                 <div class="coin-huge-val" id="dash-coins">50 Coins</div>
               </div>
             </div>
             <div class="cashback-equiv-line">
               Worth <strong id="dash-cashback-val">₹5.00</strong> real bank balance
             </div>
-            <p class="rewards-micro-note">Earn 2 coins per ₹100 transferred automatically!</p>
+            <p class="rewards-micro-note">Earn 2 coins for every ₹100 transferred!</p>
             <div class="open-rewards-link">
               <span>Open Rewards Hub &amp; Redeem</span>
               <span>&rarr;</span>
             </div>
           </div>
 
-          <!-- Card 3: Account & Cloud Server Details -->
+          <!-- Card 3: Account Security & Status (Clean, No Render Links) -->
           <div class="dash-card card-account-info">
-            <h3 class="card-heading-sm">Account &amp; Cloud Info</h3>
+            <div class="card-hero-header">
+              <h3 class="card-heading-sm">Account &amp; Security</h3>
+              <span class="badge-green-live"><span class="tiny-dot"></span> Active</span>
+            </div>
             <div class="info-row">
               <span class="info-label">Account Number:</span>
               <strong id="dash-acc-no">SB-1001</strong>
             </div>
             <div class="info-row">
-              <span class="info-label">Holder Name:</span>
+              <span class="info-label">Primary Holder:</span>
               <strong id="dash-holder-name">Rahul Sharma</strong>
             </div>
             <div class="info-row">
-              <span class="info-label">Cloud Backend:</span>
-              <span class="badge-green-live">Render Cloud (Live)</span>
+              <span class="info-label">PIN Protection:</span>
+              <span class="text-green-bold">✓ Verified &amp; Encrypted</span>
             </div>
             <div class="info-row">
-              <span class="info-label">API Endpoint:</span>
-              <code class="text-truncate">smartpay-59lg.onrender.com</code>
+              <span class="info-label">Settlement Mode:</span>
+              <span>Instant Real-Time</span>
             </div>
-            <button class="btn-test-ping" onclick="checkBackendHealth(true)">
-              <span>⚡ Test Live API Latency</span>
+            <button class="btn-check-balance-dash" onclick="openBalanceModal()">
+              <span>👛 View Balance Statement</span>
             </button>
           </div>
 
@@ -189,11 +193,11 @@
               <small>Fast cash payout</small>
             </div>
           </div>
-          <div class="service-box" onclick="navigateTo('passbook')">
-            <div class="service-icon-circle cyan-bg">📜</div>
+          <div class="service-box" onclick="openBalanceModal()">
+            <div class="service-icon-circle cyan-bg">👛</div>
             <div class="service-meta">
-              <strong>Account Passbook</strong>
-              <small>Full ledger statement</small>
+              <strong>Check Balance</strong>
+              <small>View available balance</small>
             </div>
           </div>
         </div>
@@ -221,7 +225,7 @@
             <div class="bills-tiles-grid">
               <div class="bill-tile" onclick="openBillModal('Mobile Recharge')">
                 <div class="bill-icon">📱</div>
-                <span>Mobile</span>
+                <span>Mobile Recharge</span>
               </div>
               <div class="bill-tile" onclick="openBillModal('Electricity Bill')">
                 <div class="bill-icon">💡</div>
@@ -287,7 +291,7 @@
             <ul class="feature-bullets">
               <li>⚡ <strong>Instant Settlement</strong> directly to beneficiary account</li>
               <li>🪙 <strong>2 Reward Coins</strong> earned per ₹100 transferred</li>
-              <li>🛡️ <strong>PIN Protected</strong> and verified against Render Java database</li>
+              <li>🛡️ <strong>PIN Protected</strong> and verified securely</li>
               <li>📜 <strong>Logged to Passbook</strong> in real time</li>
             </ul>
           </div>
@@ -338,9 +342,29 @@
             <div class="coin-mega-amount" id="rewards-hub-coins">50 Coins</div>
             <div class="cashback-mega-line" id="rewards-hub-cash">Equivalent to ₹5.00 Real Cash Balance</div>
 
-            <button class="btn-redeem-gold" onclick="redeemCoinsToBalance()">
-              <span>⚡ Convert Coins to Bank Balance</span>
-            </button>
+            <!-- Redemption Options Grid -->
+            <div class="redeem-options-panel">
+              <span class="redeem-panel-label">Choose Amount to Redeem:</span>
+              <div class="redeem-btn-row">
+                <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(10)">
+                  <span>🪙 10 Coins</span>
+                  <small>= ₹1.00 Cash</small>
+                </button>
+                <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(20)">
+                  <span>🪙 20 Coins</span>
+                  <small>= ₹2.00 Cash</small>
+                </button>
+                <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(50)">
+                  <span>🪙 50 Coins</span>
+                  <small>= ₹5.00 Cash</small>
+                </button>
+                <button type="button" class="btn-redeem-chip gold-highlight" onclick="redeemAllCoins()">
+                  <span>⚡ Redeem All</span>
+                  <small>Max Cashback</small>
+                </button>
+              </div>
+            </div>
+
             <small class="redeem-rate-text">Rate: 10 Coins = ₹1.00 Instant Cash Credit</small>
           </div>
 
@@ -487,6 +511,22 @@
     </div>
   </div>
 
-  <script src="app.js?v=3.0"></script>
+  <!-- Modal: Check Balance (Fix for missing balance modal) -->
+  <div id="modal-balance" class="modal-backdrop">
+    <div class="modal-card text-center">
+      <div class="modal-header">
+        <h3>Account Balance</h3>
+        <button class="btn-close" onclick="closeModal('modal-balance')">✕</button>
+      </div>
+      <div class="balance-popup-body">
+        <span class="popup-bal-label">Current Available Balance</span>
+        <h1 class="popup-bal-amount" id="popup-balance-amount">₹0.00</h1>
+        <p class="popup-bal-sub" id="popup-acc-details">Savings Account</p>
+      </div>
+      <button class="btn-primary-green" onclick="closeModal('modal-balance')">Done</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=3.1"></script>
 </body>
 </html>

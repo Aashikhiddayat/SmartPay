@@ -37,6 +37,16 @@ public class RewardsManager implements Serializable {
         return accountCoins.getOrDefault(accountNumber, 50);
     }
 
+    public synchronized boolean redeemCoins(String accountNumber, int coins) {
+        if (coins <= 0) return false;
+        int current = getCoins(accountNumber);
+        if (current < coins) return false;
+        int updated = current - coins;
+        accountCoins.put(accountNumber, updated);
+        accountCashback.put(accountNumber, updated / 10.0);
+        return true;
+    }
+
     public double getCashbackValue(String accountNumber) {
         return getCoins(accountNumber) / 10.0;
     }

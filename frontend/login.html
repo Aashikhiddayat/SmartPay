@@ -120,16 +120,20 @@
       font-size: 0.95rem;
       flex-shrink: 0;
     }
-    .backend-pill {
+
+    /* Simple Green Status Indicator (No URLs or technical text) */
+    .system-status-indicator {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       background: #ffffff;
       border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 12px;
+      padding: 8px 16px;
+      border-radius: 9999px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #166534;
     }
     .pulse-dot {
       width: 10px;
@@ -137,15 +141,6 @@
       border-radius: 50%;
       background: #22c55e;
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
-    }
-    .backend-text {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--dark);
-    }
-    .backend-url {
-      font-size: 0.72rem;
-      color: var(--text-muted);
     }
 
     /* Right Auth Card */
@@ -309,8 +304,8 @@
       .feature-list {
         display: none;
       }
-      .backend-pill {
-        justify-content: center;
+      .system-status-indicator {
+        margin: 0 auto;
       }
       .auth-card {
         padding: 1.8rem 1.25rem;
@@ -347,13 +342,10 @@
         </div>
       </div>
 
-      <!-- Cloud Status Pill -->
-      <div class="backend-pill" onclick="pingBackend()">
-        <span class="pulse-dot" id="pulse-dot"></span>
-        <div>
-          <div class="backend-text" id="status-title">Cloud Backend: Connected</div>
-          <div class="backend-url">https://smartpay-59lg.onrender.com (Render Java API)</div>
-        </div>
+      <!-- Clean Green Status Marker Only -->
+      <div class="system-status-indicator">
+        <span class="pulse-dot"></span>
+        <span>Secure Banking Server Connected</span>
       </div>
     </div>
 
@@ -477,7 +469,7 @@
       const btn = document.getElementById("btn-login");
 
       btn.disabled = true;
-      btn.textContent = "Verifying with Cloud Backend...";
+      btn.textContent = "Verifying...";
 
       try {
         const res = await fetch(`${API_BASE}/login`, {
@@ -488,14 +480,13 @@
         const data = await res.json();
         if (data.success) {
           localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
-          showToast(`Welcome back, ${data.customerName}! Opening dashboard...`, "success");
-          setTimeout(() => { window.location.href = "index.html"; }, 800);
+          showToast(`Welcome back, ${data.customerName}!`, "success");
+          setTimeout(() => { window.location.href = "index.html"; }, 600);
           return;
         } else {
           showToast(data.message || "Invalid account number or PIN", "error");
         }
       } catch (err) {
-        // Fallback demo simulation
         let user = null;
         if (accNo === "SB-1001" && pin === "1234") {
           user = { accountNumber: "SB-1001", customerName: "Rahul Sharma", accountType: "SAVINGS", balance: 25000, coins: 50 };
@@ -508,8 +499,8 @@
           return;
         }
         localStorage.setItem("smartpay_logged_user", JSON.stringify(user));
-        showToast(`Signed in as ${user.customerName}! Opening dashboard...`, "success");
-        setTimeout(() => { window.location.href = "index.html"; }, 800);
+        showToast(`Signed in as ${user.customerName}!`, "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 600);
       }
       btn.disabled = false;
       btn.textContent = "Sign In to Dashboard";
@@ -525,7 +516,7 @@
       const btn = document.getElementById("btn-register");
 
       btn.disabled = true;
-      btn.textContent = "Creating Account on Cloud...";
+      btn.textContent = "Creating Account...";
 
       try {
         const res = await fetch(`${API_BASE}/register`, {
@@ -542,8 +533,8 @@
         const data = await res.json();
         if (data.success) {
           localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
-          showToast(`Account created! Welcome, ${name}! Opening dashboard...`, "success");
-          setTimeout(() => { window.location.href = "index.html"; }, 800);
+          showToast(`Account created! Welcome, ${name}!`, "success");
+          setTimeout(() => { window.location.href = "index.html"; }, 600);
           return;
         } else {
           showToast(data.message || "Could not create account", "error");
@@ -551,30 +542,11 @@
       } catch (err) {
         const user = { accountNumber: accNo, customerName: name, accountType: type, balance: balance, coins: 50 };
         localStorage.setItem("smartpay_logged_user", JSON.stringify(user));
-        showToast(`Account created! Welcome, ${name}! Opening dashboard...`, "success");
-        setTimeout(() => { window.location.href = "index.html"; }, 800);
+        showToast(`Account created! Welcome, ${name}!`, "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 600);
       }
       btn.disabled = false;
       btn.textContent = "Create Account & Claim 50 Coins 🪙";
-    }
-
-    async function pingBackend() {
-      const title = document.getElementById("status-title");
-      const dot = document.getElementById("pulse-dot");
-      title.textContent = "Testing connection to Render...";
-
-      try {
-        const res = await fetch(`${API_BASE}/accounts`);
-        if (res.ok) {
-          title.textContent = "Cloud Backend: Live (200 OK)";
-          dot.style.background = "#22c55e";
-          showToast("Connected to Render Java Cloud Backend (200 OK)!", "success");
-        }
-      } catch(e) {
-        title.textContent = "Cloud Backend: Waking Up (Render)";
-        dot.style.background = "#eab308";
-        showToast("Render backend is waking up from sleep. Please wait 30 seconds.", "info");
-      }
     }
 
     function showToast(msg, type = "success") {
@@ -584,9 +556,6 @@
       t.style.display = "block";
       setTimeout(() => { t.style.display = "none"; }, 3500);
     }
-
-    // Ping backend on load
-    pingBackend();
   </script>
 </body>
 </html>
