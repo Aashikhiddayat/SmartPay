@@ -16,18 +16,27 @@ import java.util.*;
 // Standard built-in HTTP server provided directly by Java (com.sun.net.httpserver.HttpServer)
 // Authenticated banking server with individual user sessions (no shared accounts)
 public class SimpleBankHttpServer {
-    private static final int PORT = 8080;
     private static BankService bankService = new BankService();
-    // In-memory Session Store: sessionId -> AccountNumber
     private static Map<String, String> sessionStore = new HashMap<>();
     private static String alertNotice = null;
     private static boolean alertSuccess = true;
 
+    private static int getPort() {
+        String portEnv = System.getenv("PORT");
+        if (portEnv != null && !portEnv.isEmpty()) {
+            try {
+                return Integer.parseInt(portEnv);
+            } catch (NumberFormatException ignored) {}
+        }
+        return 8080;
+    }
+
     public static void main(String[] args) throws IOException {
-        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        int port = getPort();
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         System.out.println("==================================================");
         System.out.println(" SmartPay - Authenticated Core Banking Server");
-        System.out.println(" Server running at: http://localhost:" + PORT);
+        System.out.println(" Server running at port: " + port);
         System.out.println(" Secure individual login & private user dashboards");
         System.out.println("==================================================");
 
