@@ -676,3 +676,263 @@ body {
   cursor: pointer;
   text-align: left;
 }
+
+
+/* ========================================= */
+/* DEDICATED AUTH / LOGIN / REGISTER VIEW    */
+/* ========================================= */
+.auth-page-view {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.auth-hero-banner {
+  background: linear-gradient(180deg, #00d070 0%, #00bc64 100%);
+  padding: 3rem 1.5rem 2rem 1.5rem;
+  color: #ffffff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+}
+
+.auth-pill-badge {
+  background: rgba(0, 0, 0, 0.15);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin-bottom: 0.8rem;
+  letter-spacing: 0.5px;
+}
+
+.auth-brand-logo {
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.auth-highlight {
+  color: #160c28;
+}
+
+.auth-dot {
+  width: 9px;
+  height: 9px;
+  background: #160c28;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 2px;
+}
+
+.auth-tagline {
+  font-size: 0.88rem;
+  opacity: 0.92;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.auth-card-body {
+  padding: 1.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-tab-switch {
+  display: flex;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 30px;
+  margin-bottom: 1.5rem;
+  gap: 4px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #64748b;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-tab.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.auth-demo-box {
+  margin-top: 1.8rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+}
+
+.demo-title {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.demo-chip-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.demo-chip:hover {
+  border-color: #00d070;
+  background: #f0fdf4;
+}
+
+.chip-avatar {
+  width: 32px;
+  height: 32px;
+  background: #e6fbf1;
+  color: #00b05e;
+  font-weight: 800;
+  font-size: 0.78rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chip-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.chip-info strong {
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.chip-info small {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* Profile Modal Styles */
+.profile-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.5rem 0;
+}
+
+.profile-avatar-large {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #00d070 0%, #00b05e 100%);
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 4px 14px rgba(0, 208, 112, 0.3);
+}
+
+.profile-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.profile-upi {
+  font-size: 0.82rem;
+  color: #00b05e;
+  font-weight: 700;
+  margin-top: 2px;
+  margin-bottom: 1.25rem;
+}
+
+.profile-meta-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.meta-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.meta-label {
+  display: block;
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.meta-val {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 2px;
+}
+
+.btn-logout {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid #fee2e2;
+  background: #fef2f2;
+  color: #dc2626;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.btn-logout:hover {
+  background: #fee2e2;
+}
+
+.hidden {
+  display: none !important;
+}
