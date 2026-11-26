@@ -18,10 +18,12 @@ public class BankService {
     private Map<String, Account> accounts;
     private List<TransactionListener> listeners;
     private InterestCalculatorThread interestThread;
+    private RewardsManager rewardsManager;
 
     public BankService() {
         this.accounts = new HashMap<>();
         this.listeners = new ArrayList<>();
+        this.rewardsManager = new RewardsManager();
 
         // Register default audit logger listener (Concept 2.7: Event Handling)
         registerListener(new AuditLoggerThread());
@@ -74,6 +76,10 @@ public class BankService {
         for (TransactionListener listener : listeners) {
             listener.onTransactionOccurred(event);
         }
+    }
+
+    public RewardsManager getRewardsManager() {
+        return rewardsManager;
     }
 
     // Concept 2.6: Collections - get all accounts
@@ -132,6 +138,9 @@ public class BankService {
         String txId = "TRF" + (int)(Math.random() * 90000 + 10000);
         source.addTransaction(new Transaction(txId, "TRANSFER_OUT", amount, "Transferred to " + dest.getAccountNumber() + " (" + dest.getCustomerName() + ")"));
         dest.addTransaction(new Transaction(txId, "TRANSFER_IN", amount, "Received from " + source.getAccountNumber() + " (" + source.getCustomerName() + ")"));
+
+        // Award reward coins on transfers
+        rewardsManager.awardTransactionReward(fromAccNo, amount);
 
         BankFileManager.saveAccountsToFile(accounts);
         notifyListeners(fromAccNo, "TRANSFER", amount, "Transferred Rs. " + amount + " to " + toAccNo);

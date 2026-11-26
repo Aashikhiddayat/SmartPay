@@ -2,197 +2,272 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartPay - Secure Banking Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SmartPay - Fast, Secure UPI & Banking</title>
+  <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
-    body {
-      background: #f8fafc;
-      color: #0f172a;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 2rem 1rem;
-    }
-    .brand-logo {
-      font-size: 2.2rem;
-      font-weight: 800;
-      letter-spacing: -1.2px;
-      margin-bottom: 1.5rem;
-      text-align: center;
-      color: #0f172a;
-    }
-    .highlight {
-      background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: 900;
-    }
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #06b6d4;
-      display: inline-block;
-      margin-left: 1px;
-    }
-    .auth-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 24px;
-      padding: 2.5rem;
-      width: 100%;
-      max-width: 460px;
-      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
-    }
-    .tab-header {
-      display: flex;
-      gap: 8px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 30px;
-      margin-bottom: 1.5rem;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 8px;
-      border: none;
-      background: transparent;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #64748b;
-      border-radius: 20px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .tab-btn.active {
-      background: #ffffff;
-      color: #4f46e5;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
-    }
-    .form-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      display: block;
-      color: #0f172a;
-    }
-    .form-input, .form-select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-      outline: none;
-      background: #ffffff;
-      transition: border-color 0.2s;
-    }
-    .form-input:focus, .form-select:focus {
-      border-color: #4f46e5;
-    }
-    .btn-auth {
-      width: 100%;
-      padding: 13px;
-      border-radius: 12px;
-      border: none;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #ffffff;
-      cursor: pointer;
-      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
-      margin-top: 6px;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
-    }
-    .sample-creds {
-      margin-top: 1.5rem;
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 0.78rem;
-      color: #64748b;
-      line-height: 1.6;
-    }
-    .sample-creds strong { color: #0f172a; }
-    .sample-creds code {
-      background: #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-  </style>
 </head>
 <body>
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
 
-  <div class="brand-logo">Smart<span class="highlight">Pay</span><span class="brand-dot"></span></div>
+  <!-- Mobile App Frame Container -->
+  <div class="app-shell">
+    
+    <!-- Top Green Hero Banner (Matching the reference design) -->
+    <header class="app-hero">
+      <div class="hero-top-bar">
+        <div class="user-avatar-btn" onclick="toggleAuthModal()">
+          <span class="upi-logo-chip" id="avatar-initials">SP</span>
+        </div>
+        <div class="hero-top-right">
+          <!-- Reward Coins Badge (As seen in the uploaded UI) -->
+          <div class="rewards-coin-pill" onclick="showRewardDetails()">
+            <span class="coin-icon">🪙</span>
+            <span class="coin-count" id="display-coins">50</span>
+          </div>
+          <div class="bell-icon-btn" onclick="showNotifications()">
+            <span>🔔</span>
+            <span class="badge-dot"></span>
+          </div>
+        </div>
+      </div>
 
-  <div class="auth-card">
-    <div class="tab-header">
-      <button type="button" class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
-      <button type="button" class="tab-btn" onclick="switchAuthTab('register')">Create Account</button>
-    </div>
+      <div class="hero-tag-badge">SmartPay UPI</div>
+      <h2 class="hero-tagline">Payments made easy with</h2>
+      <h1 class="hero-brand">SmartPay</h1>
+      <p class="hero-subtitle">Fast, secure and reliable</p>
 
-    <!-- Login Form -->
-    <form id="form-login" action="https://smartpay-59lg.onrender.com/login" method="POST">
-      <label class="form-label">Account Number</label>
-      <input type="text" name="accountNumber" class="form-input" placeholder="e.g. SB-1001" required>
+      <button class="btn-scan-pay" onclick="openPaymentModal('transfer')">
+        <span>Send Money</span>
+        <span class="arrow">&gt;&gt;</span>
+      </button>
+    </header>
 
-      <label class="form-label">4-Digit Security PIN</label>
-      <input type="password" name="pin" class="form-input" placeholder="••••" maxlength="6" required>
+    <!-- White Floating Bottom Sheet / Main Content Area -->
+    <main class="main-card-sheet">
+      
+      <!-- Rewards Notification Banner (As seen in reference image) -->
+      <div class="banner-cashback">
+        <span class="sparkle">🪙</span>
+        <span>Win up to <strong>1,000 coins</strong> on every payment</span>
+        <span class="conversion-tag">10 coins = ₹1</span>
+      </div>
 
-      <button type="submit" class="btn-auth">Sign In to Account</button>
-    </form>
+      <!-- Quick Action 4-Grid (Pay mobile, UPI/Bank, History, Check balance) -->
+      <div class="quick-services-grid">
+        <div class="service-tile" onclick="openPaymentModal('transfer')">
+          <div class="tile-icon-circle green-tint">
+            <span>👤</span>
+          </div>
+          <span class="tile-title">Pay Mobile<br>Number</span>
+        </div>
 
-    <!-- Register Form -->
-    <form id="form-register" action="https://smartpay-59lg.onrender.com/register" method="POST" style="display: none;">
-      <label class="form-label">Account Type</label>
-      <select name="accountType" class="form-select" required>
-        <option value="SAVINGS">Savings Account (4% p.a.)</option>
-        <option value="CURRENT">Current Account (₹20,000 Overdraft)</option>
-      </select>
+        <div class="service-tile" onclick="openPaymentModal('transfer')">
+          <div class="tile-icon-circle blue-tint">
+            <span>🏛️</span>
+          </div>
+          <span class="tile-title">Pay to Account<br>or Bank</span>
+        </div>
 
-      <label class="form-label">Choose Account Number</label>
-      <input type="text" name="accountNumber" class="form-input" placeholder="e.g. SB-1003" required>
+        <div class="service-tile" onclick="togglePassbookModal()">
+          <div class="tile-icon-circle cyan-tint">
+            <span>⇄</span>
+          </div>
+          <span class="tile-title">Transaction<br>History</span>
+        </div>
 
-      <label class="form-label">Full Customer Name</label>
-      <input type="text" name="customerName" class="form-input" placeholder="e.g. Aashik Hiddayat" required>
+        <div class="service-tile" onclick="checkBalanceAction()">
+          <div class="tile-icon-circle purple-tint">
+            <span>👛</span>
+          </div>
+          <span class="tile-title">Check<br>Balance</span>
+        </div>
+      </div>
 
-      <label class="form-label">Set 4-Digit Security PIN</label>
-      <input type="password" name="pin" class="form-input" placeholder="••••" maxlength="6" required>
+      <!-- UPI Lite & Action Cards (Matching the reference UI) -->
+      <div class="action-duo-cards">
+        <div class="duo-card lite-card" onclick="openPaymentModal('deposit')">
+          <div class="lite-left">
+            <span class="duo-badge">LITE</span>
+            <span class="duo-sub">PIN-less Fast Pay</span>
+          </div>
+          <span class="link-bold">ADD MONEY &gt;</span>
+        </div>
 
-      <label class="form-label">Initial Deposit Amount (₹)</label>
-      <input type="number" name="initialBalance" class="form-input" placeholder="Min ₹500" min="500" step="any" required>
+        <div class="duo-card pay-card" onclick="openPaymentModal('withdraw')">
+          <span class="pay-icon">🏧</span>
+          <span class="pay-label">Cash Payout</span>
+        </div>
+      </div>
 
-      <button type="submit" class="btn-auth">Open New Account</button>
-    </form>
+      <!-- User UPI Details Strip -->
+      <div class="upi-strip">
+        <div class="strip-item" onclick="showQrModal()">
+          <span class="icon-inline">▦</span>
+          <span>My QR code &gt;</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item" onclick="copyUpiId()">
+          <span class="text-muted">UPI ID:</span>
+          <strong id="display-upi-id">rahul@smartpay</strong>
+          <span class="icon-copy">⧉</span>
+        </div>
+      </div>
 
-    <div class="sample-creds">
-      <div><strong>Default Credentials:</strong></div>
-      <div>• Acc: <code>SB-1001</code> | PIN: <code>1234</code> (Rahul Sharma)</div>
-      <div>• Acc: <code>CA-2001</code> | PIN: <code>5678</code> (Priya Verma)</div>
+      <!-- Bill Payments & Popular Services Section -->
+      <div class="section-container">
+        <div class="section-title-row">
+          <div>
+            <h3 class="section-heading">Bill Payments</h3>
+            <span class="sub-fee-tag">₹0 PLATFORM FEE</span>
+          </div>
+          <button class="btn-subtext" onclick="showToast('Billers linked to your verified account', 'info')">My bills</button>
+        </div>
+
+        <div class="bills-grid">
+          <div class="bill-tile" onclick="quickBillPay('Mobile Recharge')">
+            <div class="bill-icon-box">📱</div>
+            <span>Mobile</span>
+          </div>
+          <div class="bill-tile" onclick="quickBillPay('Electricity Bill')">
+            <div class="bill-icon-box">💡</div>
+            <span>Electricity</span>
+          </div>
+          <div class="bill-tile" onclick="quickBillPay('Credit Card Bill')">
+            <div class="bill-icon-box">💳</div>
+            <span>Credit Card</span>
+            <span class="popular-chip">Popular</span>
+          </div>
+          <div class="bill-tile" onclick="quickBillPay('DTH Recharge')">
+            <div class="bill-icon-box">📡</div>
+            <span>DTH</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Matching reference UI) -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" onclick="navSwitch(this)">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-label">Pay</span>
+      </div>
+      <div class="nav-item" onclick="togglePassbookModal()">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">History</span>
+      </div>
+      <div class="nav-item" onclick="showRewardDetails()">
+        <span class="nav-icon">🎁</span>
+        <span class="nav-label">Rewards</span>
+      </div>
+      <div class="nav-item" onclick="toggleAuthModal()">
+        <span class="nav-icon">🛡️</span>
+        <span class="nav-label">Account</span>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- MODAL: Send Money / Transfer / Deposit / Withdraw -->
+  <div id="modal-payment" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Payment Transfer</h3>
+        <button class="close-btn" onclick="closeModal('modal-payment')">✕</button>
+      </div>
+
+      <!-- Transfer Form -->
+      <form id="form-transfer" class="modal-form" onsubmit="executeTransfer(event)">
+        <div class="form-group">
+          <label>Select Beneficiary Account</label>
+          <select id="transfer-to-account" class="input-control" required></select>
+        </div>
+        <div class="form-group">
+          <label>Enter Amount (₹)</label>
+          <input type="number" id="transfer-amount" class="input-control amount-huge" placeholder="0.00" min="1" step="any" required>
+        </div>
+        <button type="submit" class="btn-green-submit">Pay Securely</button>
+      </form>
+
+      <!-- Deposit Form -->
+      <form id="form-deposit" class="modal-form hidden" onsubmit="executeDeposit(event)">
+        <div class="form-group">
+          <label>Top-up Amount (₹)</label>
+          <input type="number" id="deposit-amount" class="input-control amount-huge" placeholder="0.00" min="1" step="any" required>
+        </div>
+        <button type="submit" class="btn-green-submit">Add to Balance</button>
+      </form>
+
+      <!-- Withdraw Form -->
+      <form id="form-withdraw" class="modal-form hidden" onsubmit="executeWithdraw(event)">
+        <div class="form-group">
+          <label>Payout Amount (₹)</label>
+          <input type="number" id="withdraw-amount" class="input-control amount-huge" placeholder="0.00" min="1" step="any" required>
+        </div>
+        <button type="submit" class="btn-green-submit">Withdraw Cash</button>
+      </form>
     </div>
   </div>
 
-  <script>
-    function switchAuthTab(type) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (type === 'login') {
-        document.getElementById('form-login').style.display = 'block';
-        document.getElementById('form-register').style.display = 'none';
-        event.target.classList.add('active');
-      } else {
-        document.getElementById('form-login').style.display = 'none';
-        document.getElementById('form-register').style.display = 'block';
-        event.target.classList.add('active');
-      }
-    }
-  </script>
+  <!-- MODAL: Balance Viewer -->
+  <div id="modal-balance" class="modal-overlay">
+    <div class="modal-box text-center">
+      <div class="modal-header">
+        <h3>Bank Balance</h3>
+        <button class="close-btn" onclick="closeModal('modal-balance')">✕</button>
+      </div>
+      <div class="balance-display-box">
+        <span class="bal-label">Current Available Balance</span>
+        <h1 class="bal-val" id="modal-balance-display">₹0.00</h1>
+        <p class="bal-sub" id="modal-acc-details">Savings Account</p>
+      </div>
+      <button class="btn-green-submit" onclick="closeModal('modal-balance')">Done</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Transaction History / Passbook -->
+  <div id="modal-passbook" class="modal-overlay">
+    <div class="modal-box modal-large">
+      <div class="modal-header">
+        <h3>Transaction Passbook</h3>
+        <button class="close-btn" onclick="closeModal('modal-passbook')">✕</button>
+      </div>
+      <div class="history-list" id="passbook-list">
+        <!-- Rendered transactions -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Sign In / Switch Account -->
+  <div id="modal-auth" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Account Sign In</h3>
+        <button class="close-btn" onclick="closeModal('modal-auth')">✕</button>
+      </div>
+      <form id="auth-login-form" onsubmit="executeLogin(event)">
+        <div class="form-group">
+          <label>Account Number</label>
+          <input type="text" id="auth-accno" class="input-control" placeholder="e.g. SB-1001" required>
+        </div>
+        <div class="form-group">
+          <label>4-Digit Security PIN</label>
+          <input type="password" id="auth-pin" class="input-control" placeholder="••••" maxlength="6" required>
+        </div>
+        <button type="submit" class="btn-green-submit">Sign In</button>
+      </form>
+      <div class="demo-pills">
+        <span>Quick switch:</span>
+        <button type="button" class="chip" onclick="quickFill('SB-1001','1234')">Rahul (SB-1001)</button>
+        <button type="button" class="chip" onclick="quickFill('CA-2001','5678')">Priya (CA-2001)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

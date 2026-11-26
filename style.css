@@ -1,0 +1,678 @@
+/* Modern Payments Theme (Inspired by Navi UPI / PhonePe / Google Pay) */
+:root {
+  --primary-green: #00d070;
+  --primary-green-dark: #00b05e;
+  --primary-green-light: #e6fbf1;
+  --navy-dark: #160c28;
+  --bg-page: #eaf8f1;
+  --card-bg: #ffffff;
+  --text-dark: #1e293b;
+  --text-muted: #64748b;
+  --border-light: #e2e8f0;
+  --coin-gold: #f59e0b;
+  --radius-xl: 28px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+/* Mobile-First Frame / Desktop Responsive Container */
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+/* Toast Notifications */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 30px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  z-index: 9999;
+  display: none;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  white-space: nowrap;
+}
+
+.toast.success { background: #059669; }
+.toast.error { background: #dc2626; }
+.toast.info { background: #2563eb; }
+
+/* 1. TOP GREEN HERO SECTION (Navi UPI Style) */
+.app-hero {
+  background: linear-gradient(180deg, #00d070 0%, #00bc64 100%);
+  padding: 1.25rem 1.25rem 2.5rem 1.25rem;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.hero-top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.user-avatar-btn {
+  width: 42px;
+  height: 42px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.upi-logo-chip {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--primary-green-dark);
+}
+
+.hero-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Gold Reward Coin Badge */
+.rewards-coin-pill {
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.coin-icon { font-size: 1.1rem; }
+.coin-count { font-weight: 800; font-size: 0.95rem; color: #b45309; }
+
+.bell-icon-btn {
+  width: 42px;
+  height: 42px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  font-size: 1.1rem;
+}
+
+.badge-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+}
+
+.hero-tag-badge {
+  background: var(--navy-dark);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 6px;
+  margin-bottom: 0.6rem;
+  letter-spacing: 0.5px;
+}
+
+.hero-tagline {
+  font-size: 1.05rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.hero-brand {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0.1rem 0;
+}
+
+.hero-subtitle {
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.9;
+  margin-bottom: 1.25rem;
+}
+
+/* White Pill Scan & Pay / Action Button */
+.btn-scan-pay {
+  background: #ffffff;
+  color: #0f172a;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 24px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s;
+}
+
+.btn-scan-pay:hover {
+  transform: translateY(-2px);
+}
+
+.btn-scan-pay .arrow {
+  color: var(--primary-green-dark);
+  font-weight: 900;
+}
+
+/* 2. FLOATING WHITE SHEET / MAIN BODY */
+.main-card-sheet {
+  background: #ffffff;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  margin-top: -18px;
+  padding: 1.25rem 1.25rem 5rem 1.25rem;
+  flex: 1;
+  position: relative;
+  z-index: 2;
+}
+
+/* Cashback Announcement Banner */
+.banner-cashback {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #334155;
+  margin-bottom: 1.5rem;
+}
+
+.conversion-tag {
+  background: #fef3c7;
+  color: #b45309;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+}
+
+/* 3. FOUR QUICK SERVICES GRID */
+.quick-services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.service-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.service-tile:active {
+  transform: scale(0.95);
+}
+
+.tile-icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+}
+
+.green-tint { background: #e6fbf1; color: #00b05e; }
+.blue-tint { background: #eff6ff; color: #2563eb; }
+.cyan-tint { background: #ecfeff; color: #0891b2; }
+.purple-tint { background: #f5f3ff; color: #7c3aed; }
+
+.tile-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.25;
+}
+
+/* 4. ACTION DUO CARDS (UPI LITE & SCAN) */
+.action-duo-cards {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+
+.duo-card {
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.lite-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lite-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.duo-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.duo-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.link-bold {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.pay-card {
+  background: var(--navy-dark);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pay-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* 5. USER UPI STRIP */
+.upi-strip {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  margin-bottom: 1.75rem;
+}
+
+.strip-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.strip-divider {
+  width: 1px;
+  height: 18px;
+  background: #cbd5e1;
+}
+
+.icon-copy {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* 6. BILL PAYMENTS SECTION */
+.section-container {
+  margin-bottom: 1.5rem;
+}
+
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.section-heading {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sub-fee-tag {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.btn-subtext {
+  background: transparent;
+  border: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.bills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+
+.bill-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  position: relative;
+}
+
+.bill-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background: #ffffff;
+  transition: transform 0.2s;
+}
+
+.bill-tile:hover .bill-icon-box {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+}
+
+.bill-tile span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.popular-chip {
+  position: absolute;
+  top: -8px;
+  background: #00d070;
+  color: #ffffff;
+  font-size: 0.55rem !important;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+/* 7. BOTTOM NAVIGATION BAR (Navi App Bottom Bar) */
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.nav-item.active {
+  color: #00d070;
+  font-weight: 800;
+}
+
+.nav-icon {
+  font-size: 1.2rem;
+}
+
+/* MODALS */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-box {
+  background: #ffffff;
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  animation: popIn 0.25s ease-out;
+}
+
+.modal-large {
+  max-width: 480px;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.75rem;
+}
+
+.modal-header h3 {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.form-group {
+  margin-bottom: 1.15rem;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.input-control {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-control:focus {
+  border-color: #00d070;
+}
+
+.amount-huge {
+  font-size: 1.4rem;
+  font-weight: 800;
+  padding: 10px 14px;
+}
+
+.btn-green-submit {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, #00d070 0%, #00b05e 100%);
+  border: none;
+  border-radius: 14px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 208, 112, 0.3);
+  margin-top: 0.5rem;
+}
+
+.btn-green-submit:hover {
+  filter: brightness(0.96);
+}
+
+.text-center { text-align: center; }
+
+.balance-display-box {
+  padding: 2rem 0;
+}
+
+.bal-label {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.bal-val {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 6px 0;
+}
+
+.bal-sub {
+  font-size: 0.82rem;
+  color: #00b05e;
+  font-weight: 700;
+}
+
+/* History Passbook */
+.history-list {
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.tx-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.tx-sub {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.tx-green { color: #00b05e; font-weight: 800; }
+.tx-red { color: #dc2626; font-weight: 800; }
+
+.demo-pills {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
