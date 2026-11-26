@@ -497,8 +497,17 @@ public class SimpleBankHttpServer {
         exchange.getResponseHeaders().set("Set-Cookie", cookieValue);
     }
 
+    private static String getBaseUrl() {
+        String envUrl = System.getenv("RENDER_EXTERNAL_URL");
+        if (envUrl != null && !envUrl.isEmpty()) {
+            return envUrl.endsWith("/") ? envUrl.substring(0, envUrl.length() - 1) : envUrl;
+        }
+        return "https://smartpay-59lg.onrender.com";
+    }
+
     private static void redirect(HttpExchange exchange, String location) throws IOException {
-        exchange.getResponseHeaders().set("Location", location);
+        String fullUrl = location.startsWith("http") ? location : (getBaseUrl() + location);
+        exchange.getResponseHeaders().set("Location", fullUrl);
         exchange.sendResponseHeaders(303, -1);
     }
 
