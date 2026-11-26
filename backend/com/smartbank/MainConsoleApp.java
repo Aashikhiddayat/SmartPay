@@ -102,6 +102,8 @@ public class MainConsoleApp {
                     String newAccNo = scanner.nextLine().trim();
                     System.out.print("Enter Customer Name: ");
                     String custName = scanner.nextLine().trim();
+                    System.out.print("Set 4-Digit Security PIN: ");
+                    String pin = scanner.nextLine().trim();
                     System.out.print("Enter Initial Deposit: Rs. ");
                     try {
                         double initBal = Double.parseDouble(scanner.nextLine().trim());
@@ -110,7 +112,7 @@ public class MainConsoleApp {
                             System.out.print("Enter Tenure in Months (e.g. 12, 24): ");
                             tenure = Integer.parseInt(scanner.nextLine().trim());
                         }
-                        bankService.createAccount(type, newAccNo, custName, initBal, tenure);
+                        bankService.createAccount(type, newAccNo, custName, pin, initBal, tenure);
                         System.out.println("Account created successfully!");
                     } catch (Exception e) {
                         System.out.println("[Error]: " + e.getMessage());

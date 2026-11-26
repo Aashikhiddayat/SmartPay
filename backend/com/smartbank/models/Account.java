@@ -10,13 +10,15 @@ import java.util.List;
 public abstract class Account implements Serializable {
     protected String accountNumber;
     protected String customerName;
+    protected String pin; // 4-digit security PIN / password
     protected double balance;
     // Concept 2.6: Collections (ArrayList storing transactions)
     protected List<Transaction> transactions;
 
-    public Account(String accountNumber, String customerName, double initialBalance) {
+    public Account(String accountNumber, String customerName, String pin, double initialBalance) {
         this.accountNumber = accountNumber;
         this.customerName = customerName;
+        this.pin = pin;
         this.balance = initialBalance;
         this.transactions = new ArrayList<>();
     }
@@ -27,6 +29,14 @@ public abstract class Account implements Serializable {
 
     public String getCustomerName() {
         return customerName;
+    }
+
+    public String getPin() {
+        return pin;
+    }
+
+    public boolean validatePin(String inputPin) {
+        return this.pin != null && this.pin.equals(inputPin);
     }
 
     public double getBalance() {

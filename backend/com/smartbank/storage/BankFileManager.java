@@ -21,17 +21,17 @@ public class BankFileManager {
     public static void saveAccountsToFile(Map<String, Account> accounts) {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(DATA_FILE))) {
             for (Account acc : accounts.values()) {
-                // Format: ACC_TYPE,accNo,name,balance,extraParam
+                // Format: ACC_TYPE,accNo,name,pin,balance,extraParam
                 if (acc instanceof SavingsAccount) {
-                    bw.write(String.format("SAVINGS,%s,%s,%.2f%n",
-                            acc.getAccountNumber(), acc.getCustomerName(), acc.getBalance()));
+                    bw.write(String.format("SAVINGS,%s,%s,%s,%.2f%n",
+                            acc.getAccountNumber(), acc.getCustomerName(), acc.getPin(), acc.getBalance()));
                 } else if (acc instanceof CurrentAccount) {
-                    bw.write(String.format("CURRENT,%s,%s,%.2f%n",
-                            acc.getAccountNumber(), acc.getCustomerName(), acc.getBalance()));
+                    bw.write(String.format("CURRENT,%s,%s,%s,%.2f%n",
+                            acc.getAccountNumber(), acc.getCustomerName(), acc.getPin(), acc.getBalance()));
                 } else if (acc instanceof FixedDepositAccount) {
                     FixedDepositAccount fd = (FixedDepositAccount) acc;
-                    bw.write(String.format("FIXED_DEPOSIT,%s,%s,%.2f,%d,%b%n",
-                            acc.getAccountNumber(), acc.getCustomerName(), acc.getBalance(),
+                    bw.write(String.format("FIXED_DEPOSIT,%s,%s,%s,%.2f,%d,%b%n",
+                            acc.getAccountNumber(), acc.getCustomerName(), acc.getPin(), acc.getBalance(),
                             fd.getTenureMonths(), fd.isMatured()));
                 }
             }
@@ -57,16 +57,17 @@ public class BankFileManager {
                 String type = parts[0];
                 String accNo = parts[1];
                 String name = parts[2];
-                double balance = Double.parseDouble(parts[3]);
+                String pin = parts.length > 4 ? parts[3] : "1234";
+                double balance = Double.parseDouble(parts.length > 4 ? parts[4] : parts[3]);
 
                 if ("SAVINGS".equalsIgnoreCase(type)) {
-                    accounts.put(accNo, new SavingsAccount(accNo, name, balance));
+                    accounts.put(accNo, new SavingsAccount(accNo, name, pin, balance));
                 } else if ("CURRENT".equalsIgnoreCase(type)) {
-                    accounts.put(accNo, new CurrentAccount(accNo, name, balance));
+                    accounts.put(accNo, new CurrentAccount(accNo, name, pin, balance));
                 } else if ("FIXED_DEPOSIT".equalsIgnoreCase(type)) {
-                    int tenure = parts.length > 4 ? Integer.parseInt(parts[4]) : 12;
-                    boolean matured = parts.length > 5 && Boolean.parseBoolean(parts[5]);
-                    FixedDepositAccount fd = new FixedDepositAccount(accNo, name, balance, tenure);
+                    int tenure = parts.length > 5 ? Integer.parseInt(parts[5]) : 12;
+                    boolean matured = parts.length > 6 && Boolean.parseBoolean(parts[6]);
+                    FixedDepositAccount fd = new FixedDepositAccount(accNo, name, pin, balance, tenure);
                     fd.setMatured(matured);
                     accounts.put(accNo, fd);
                 }

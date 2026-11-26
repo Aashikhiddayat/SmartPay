@@ -43,15 +43,24 @@ public class BankService {
 
     // Concept 2.6: Collections - Sample Data creation
     private void initSampleData() {
-        // Sample Savings Account
-        SavingsAccount sa = new SavingsAccount("SB-1001", "Rahul Sharma", 25000.00);
+        // Sample Savings Account (Default PIN: 1234)
+        SavingsAccount sa = new SavingsAccount("SB-1001", "Rahul Sharma", "1234", 25000.00);
         sa.addTransaction(new Transaction("TXN10001", "DEPOSIT", 25000.00, "2026-11-20 10:15:00", "Initial Account Opening Balance"));
         accounts.put(sa.getAccountNumber(), sa);
 
-        // Sample Current Account
-        CurrentAccount ca = new CurrentAccount("CA-2001", "Priya Verma", 65000.00);
+        // Sample Current Account (Default PIN: 5678)
+        CurrentAccount ca = new CurrentAccount("CA-2001", "Priya Verma", "5678", 65000.00);
         ca.addTransaction(new Transaction("TXN10002", "DEPOSIT", 65000.00, "2026-11-21 11:30:00", "Initial Business Current Balance"));
         accounts.put(ca.getAccountNumber(), ca);
+    }
+
+    // Authenticate user login
+    public Account login(String accountNumber, String pin) throws InvalidAccountException {
+        Account acc = getAccount(accountNumber);
+        if (!acc.validatePin(pin)) {
+            throw new InvalidAccountException("Invalid PIN/Password for account " + accountNumber);
+        }
+        return acc;
     }
 
     // Concept 2.7: Event Handling - Register listeners
@@ -129,14 +138,14 @@ public class BankService {
     }
 
     // Create New Account
-    public void createAccount(String type, String accNo, String name, double initialBalance, int tenure) {
+    public void createAccount(String type, String accNo, String name, String pin, double initialBalance, int tenure) {
         Account acc;
         if ("SAVINGS".equalsIgnoreCase(type)) {
-            acc = new SavingsAccount(accNo, name, initialBalance);
+            acc = new SavingsAccount(accNo, name, pin, initialBalance);
         } else if ("CURRENT".equalsIgnoreCase(type)) {
-            acc = new CurrentAccount(accNo, name, initialBalance);
+            acc = new CurrentAccount(accNo, name, pin, initialBalance);
         } else {
-            acc = new FixedDepositAccount(accNo, name, initialBalance, tenure > 0 ? tenure : 12);
+            acc = new FixedDepositAccount(accNo, name, pin, initialBalance, tenure > 0 ? tenure : 12);
         }
         String txId = "TXN" + (int)(Math.random() * 90000 + 10000);
         acc.addTransaction(new Transaction(txId, "OPENING_BALANCE", initialBalance, "Account opening balance"));

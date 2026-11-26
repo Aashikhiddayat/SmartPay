@@ -1,19 +1,42 @@
-# SmartPay - Digital Banking & Instant Payments
+# SmartPay - Authenticated Digital Banking & Instant Payments
 
-A clean, modern fintech banking and instant payments web application with a pure Core Java backend.
+A clean, modern fintech banking and instant payments web application built on a pure Core Java backend with individual user authentication, cookie sessions, and persistent file storage.
 
 ---
 
-## 📌 Application Features
-- **Modern Fintech UI**: Designed like real-world payments apps (Google Pay, Paytm, Stripe) featuring dark hero balance cards, quick-action circles (Send, Add Money, Withdraw, New Account), and a transaction passbook.
-- **Account Management**: Supports Savings, Current, and Fixed Deposit accounts with sample balances.
-- **Banking Operations**:
-  - **Send Money / Transfer**: Zero-fee instant transfers between linked bank accounts.
-  - **Deposit**: Instant top-up into any account.
-  - **Withdraw / Payout**: Payouts adhering to minimum balance and overdraft limits.
-  - **Open New Account**: Apply and open new accounts on the fly.
-- **Zero Mention of Academic Tags on UI**: Clean and professional corporate branding ("SmartPay").
-- **Standalone Web Deployment**: Runs smoothly when deployed directly on GitHub Pages, Netlify, or Vercel with automatic browser data persistence (`localStorage`).
+## 🔒 Secure Individual Account Access
+- **No Shared Access**: Each customer has their own account number and security PIN.
+- **Session Management**: Built-in HTTP Cookie session handling (`SMART_SESSION`). When a user logs in, they only see their own balance, their own passbook, and their own actions.
+- **Inter-Account Transfers**: Users can transfer funds directly to any other customer by selecting their account from the beneficiary list.
+- **Zero JS Dependencies**: Dynamic server-side HTML rendering handled entirely by standard Java HTTP handlers.
+
+---
+
+## 🔑 Demo Login Credentials
+The system initializes with sample accounts (saved in `bank_data.txt`):
+| Account Number | Customer Name | Account Type | Security PIN | Initial Balance |
+| :--- | :--- | :--- | :--- | :--- |
+| **`SB-1001`** | Rahul Sharma | Savings (Min ₹500) | `1234` | ₹25,000.00 |
+| **`CA-2001`** | Priya Verma | Current (₹20k Overdraft) | `5678` | ₹65,000.00 |
+
+*Users can also click **"Create Account"** on the login page to register a new account with their own PIN and initial balance.*
+
+---
+
+## 🚀 How to Run
+
+### Step 1: Start the Java Server
+From the project root folder:
+```bash
+java -cp backend/bin com.smartbank.server.SimpleBankHttpServer
+```
+*Server starts at `http://localhost:8080`.*
+
+### Step 2: Open in Browser
+Visit **`http://localhost:8080`**:
+1. Sign in using `SB-1001` and PIN `1234`.
+2. View your private dashboard, deposit, withdraw, or transfer to `CA-2001`.
+3. Sign out and sign in as `CA-2001` (PIN `5678`) to verify the received transfer in Priya's passbook!
 
 ---
 

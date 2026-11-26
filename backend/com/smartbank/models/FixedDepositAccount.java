@@ -9,8 +9,8 @@ public class FixedDepositAccount extends Account {
     private double interestRate;
     private boolean isMatured;
 
-    public FixedDepositAccount(String accountNumber, String customerName, double initialBalance, int tenureMonths) {
-        super(accountNumber, customerName, initialBalance);
+    public FixedDepositAccount(String accountNumber, String customerName, String pin, double initialBalance, int tenureMonths) {
+        super(accountNumber, customerName, pin, initialBalance);
         this.tenureMonths = tenureMonths;
         this.interestRate = 7.5; // 7.5% per annum
         this.isMatured = false;

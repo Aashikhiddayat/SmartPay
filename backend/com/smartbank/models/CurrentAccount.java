@@ -7,8 +7,8 @@ import com.smartbank.exceptions.InsufficientFundsException;
 public class CurrentAccount extends Account {
     private double overdraftLimit = 20000.0; // Overdraft facility up to 20,000
 
-    public CurrentAccount(String accountNumber, String customerName, double initialBalance) {
-        super(accountNumber, customerName, initialBalance);
+    public CurrentAccount(String accountNumber, String customerName, String pin, double initialBalance) {
+        super(accountNumber, customerName, pin, initialBalance);
     }
 
     // Concept 2.2: Polymorphism (Method Overriding)

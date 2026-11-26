@@ -8,8 +8,8 @@ public class SavingsAccount extends Account {
     private static final double MIN_BALANCE = 500.0;
     private double interestRate = 4.0; // 4% annual interest
 
-    public SavingsAccount(String accountNumber, String customerName, double initialBalance) {
-        super(accountNumber, customerName, initialBalance);
+    public SavingsAccount(String accountNumber, String customerName, String pin, double initialBalance) {
+        super(accountNumber, customerName, pin, initialBalance);
     }
 
     // Concept 2.2: Polymorphism (Method Overriding)
