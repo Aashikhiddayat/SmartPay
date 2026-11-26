@@ -487,23 +487,11 @@
           showToast(data.message || "Invalid account number or PIN", "error");
         }
       } catch (err) {
-        let user = null;
-        if (accNo === "SB-1001" && pin === "1234") {
-          user = { accountNumber: "SB-1001", customerName: "Rahul Sharma", accountType: "SAVINGS", balance: 25000, coins: 50 };
-        } else if (accNo === "CA-2001" && pin === "5678") {
-          user = { accountNumber: "CA-2001", customerName: "Priya Verma", accountType: "CURRENT", balance: 65000, coins: 80 };
-        } else {
-          showToast("Invalid credentials. Please test with demo accounts.", "error");
-          btn.disabled = false;
-          btn.textContent = "Sign In to Dashboard";
-          return;
-        }
-        localStorage.setItem("smartpay_logged_user", JSON.stringify(user));
-        showToast(`Signed in as ${user.customerName}!`, "success");
-        setTimeout(() => { window.location.href = "index.html"; }, 600);
+        showToast("Unable to reach the banking server. Please check connection.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Dashboard";
       }
-      btn.disabled = false;
-      btn.textContent = "Sign In to Dashboard";
     }
 
     async function handleRegister(e) {
@@ -540,13 +528,11 @@
           showToast(data.message || "Could not create account", "error");
         }
       } catch (err) {
-        const user = { accountNumber: accNo, customerName: name, accountType: type, balance: balance, coins: 50 };
-        localStorage.setItem("smartpay_logged_user", JSON.stringify(user));
-        showToast(`Account created! Welcome, ${name}!`, "success");
-        setTimeout(() => { window.location.href = "index.html"; }, 600);
+        showToast("Unable to reach the banking server. Please check connection.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Account & Claim 50 Coins 🪙";
       }
-      btn.disabled = false;
-      btn.textContent = "Create Account & Claim 50 Coins 🪙";
     }
 
     function showToast(msg, type = "success") {
