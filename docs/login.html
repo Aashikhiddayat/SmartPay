@@ -3,18 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>SmartPay - Login &amp; Account Portal</title>
+  <script>
+    (function () {
+      var APP_VER = "5.0";
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.unregister(); });
+        });
+      }
+      if ("caches" in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) { caches.delete(k); });
+        });
+      }
+      if (localStorage.getItem("smartpay_ui_version") !== APP_VER) {
+        localStorage.setItem("smartpay_ui_version", APP_VER);
+        var url = new URL(window.location.href);
+        if (url.searchParams.get("v") !== APP_VER) {
+          url.searchParams.set("v", APP_VER);
+          window.location.replace(url.toString());
+        }
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #00b05e;
-      --primary-dark: #009951;
-      --primary-light: #e6fbf1;
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #ede9fe;
       --dark: #0f172a;
       --text-muted: #64748b;
-      --bg: #f8fafc;
+      --bg: #f5f7fc;
       --border: #e2e8f0;
       --radius: 16px;
     }
@@ -25,7 +51,7 @@
       font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
     }
     body {
-      background: radial-gradient(circle at 10% 20%, #e6fbf1 0%, #f8fafc 80%);
+      background: radial-gradient(circle at 10% 20%, #ede9fe 0%, #f5f7fc 75%);
       color: var(--dark);
       min-height: 100vh;
       display: flex;
@@ -210,14 +236,14 @@
     .btn-submit {
       width: 100%;
       padding: 14px;
-      background: linear-gradient(135deg, #00d070 0%, #00b05e 100%);
+      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
       border: none;
       border-radius: 12px;
       color: #ffffff;
       font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 208, 112, 0.3);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
       transition: all 0.2s;
       margin-top: 0.5rem;
     }
@@ -435,7 +461,14 @@
   </div>
 
   <script>
-    const API_BASE = "https://smartpay-59lg.onrender.com/api";
+    const API_BASE = (
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.protocol === "file:"
+    )
+      ? "http://localhost:8080/api"
+      : "https://smartpay-59lg.onrender.com/api";
+    let toastTimer = null;
 
     function switchTab(tab) {
       const loginForm = document.getElementById("form-login");
@@ -537,10 +570,11 @@
 
     function showToast(msg, type = "success") {
       const t = document.getElementById("toast");
+      if (toastTimer) clearTimeout(toastTimer);
       t.textContent = msg;
       t.className = `toast ${type}`;
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 3500);
+      toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
     }
   </script>
 </body>

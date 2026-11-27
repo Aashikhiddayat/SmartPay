@@ -110,7 +110,7 @@ function navigateTo(tabName) {
 async function loadUserData(showFeedback = false) {
   if (!currentUser) return;
   try {
-    const res = await fetch(`${API_BASE}/account?accNo=${encodeURIComponent(currentUser.accountNumber)}`);
+    const res = await fetch(`${API_BASE}/account?accNo=${encodeURIComponent(currentUser.accountNumber)}&_t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
       currentUser = data;
@@ -130,7 +130,7 @@ async function loadUserData(showFeedback = false) {
 
 async function loadAllAccounts() {
   try {
-    const res = await fetch(`${API_BASE}/accounts`);
+    const res = await fetch(`${API_BASE}/accounts?_t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) {
       allAccounts = await res.json();
       setLiveIndicator(true);
