@@ -51,7 +51,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateUI();
     loadUserData();
-    loadAllAccounts();
   } catch (e) {
     window.location.href = "login.html";
   }
@@ -126,37 +125,6 @@ async function loadUserData(showFeedback = false) {
     if (showFeedback) showToast("Server unreachable right now", "error");
   }
   updateUI();
-}
-
-async function loadAllAccounts() {
-  try {
-    const res = await fetch(`${API_BASE}/accounts?_t=${Date.now()}`, { cache: "no-store" });
-    if (res.ok) {
-      allAccounts = await res.json();
-      setLiveIndicator(true);
-    }
-  } catch (err) {
-    console.error("Could not fetch accounts list from server:", err);
-  }
-  populateBeneficiaries();
-}
-
-function populateBeneficiaries() {
-  const sel = document.getElementById("transfer-to-account");
-  if (!sel || !currentUser) return;
-  sel.innerHTML = "";
-
-  const others = allAccounts.filter(a => a.accountNumber !== currentUser.accountNumber);
-  if (others.length === 0) {
-    sel.innerHTML = `<option value="">No other accounts found</option>`;
-  } else {
-    others.forEach(a => {
-      const opt = document.createElement("option");
-      opt.value = a.accountNumber;
-      opt.textContent = `${a.accountNumber} - ${a.customerName} (${a.accountType})`;
-      sel.appendChild(opt);
-    });
-  }
 }
 
 function setLiveIndicator(isOnline) {
@@ -591,13 +559,19 @@ async function executeTransfer(e) {
   e.preventDefault();
   if (!currentUser) return;
 
-  const toAcc = document.getElementById("transfer-to-account").value;
+  const mobile = document.getElementById("transfer-mobile").value.trim();
+  const recipientName = document.getElementById("transfer-recipient-name").value.trim();
+  const bankName = document.getElementById("transfer-bank").value;
   const amount = parseFloat(document.getElementById("transfer-amount").value);
   const note = document.getElementById("transfer-note").value.trim() || "Payment";
   const btn = document.getElementById("btn-transfer-submit");
 
-  if (!toAcc) {
-    showToast("Please select a beneficiary account", "error");
+  if (!/^\d{10}$/.test(mobile)) {
+    showToast("Please enter a valid 10-digit mobile number", "error");
+    return;
+  }
+  if (!recipientName) {
+    showToast("Please enter recipient name", "error");
     return;
   }
 
@@ -608,15 +582,29 @@ async function executeTransfer(e) {
     const res = await fetch(`${API_BASE}/transfer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fromAccount: currentUser.accountNumber, toAccount: toAcc, amount: amount, note: note })
+      body: JSON.stringify({
+        fromAccount: currentUser.accountNumber,
+        recipientMobile: mobile,
+        recipientName: recipientName,
+        bankName: bankName,
+        amount: amount,
+        note: note
+      })
     });
     const data = await res.json();
     if (data.success) {
-      showToast(data.message || `Payment of ₹${amount} sent! Coins earned 🪙`, "success");
+      document.getElementById("transfer-mobile").value = "";
+      document.getElementById("transfer-recipient-name").value = "";
       document.getElementById("transfer-amount").value = "";
       document.getElementById("transfer-note").value = "";
       await loadUserData();
-      navigateTo("dashboard");
+      openPaymentSuccessModal({
+        amount: amount,
+        recipientName: data.recipientName || recipientName,
+        mobile: data.recipientMobile || mobile,
+        bankName: data.bankName || bankName,
+        txId: data.txId || ""
+      });
     } else {
       showToast(data.message || "Transfer rejected by bank server", "error");
     }
@@ -626,6 +614,32 @@ async function executeTransfer(e) {
     btn.disabled = false;
     btn.textContent = "Confirm & Pay Securely";
   }
+}
+
+function openPaymentSuccessModal({ amount, recipientName, mobile, bankName, txId }) {
+  const formattedAmt = Number(amount) % 1 === 0
+    ? Number(amount).toLocaleString("en-IN")
+    : Number(amount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  setText("success-amount-display", `₹${formattedAmt}`);
+  setText("success-recipient-display", `${recipientName} (${mobile})`);
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  const refPart = txId ? ` • ${txId}` : "";
+  setText("success-meta-display", `${bankName} • Today, ${dateStr} • ${timeStr}${refPart}`);
+
+  document.getElementById("modal-payment-success")?.classList.add("active");
+}
+
+function closePaymentSuccessModal() {
+  closeModal("modal-payment-success");
+  navigateTo("dashboard");
+}
+
+function viewTransferReceipt() {
+  closeModal("modal-payment-success");
+  navigateTo("passbook");
 }
 
 async function executeDeposit(e) {

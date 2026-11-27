@@ -134,16 +134,59 @@ public class BankService {
         // Deposit to receiver
         dest.deposit(amount);
 
-        // Add special transaction notes
+        // Replace generic withdraw log with transfer log on sender
         String txId = "TRF" + (int)(Math.random() * 90000 + 10000);
-        source.addTransaction(new Transaction(txId, "TRANSFER_OUT", amount, "Transferred to " + dest.getAccountNumber() + " (" + dest.getCustomerName() + ")"));
-        dest.addTransaction(new Transaction(txId, "TRANSFER_IN", amount, "Received from " + source.getAccountNumber() + " (" + source.getCustomerName() + ")"));
+        java.util.List<Transaction> srcTxns = source.getTransactions();
+        if (!srcTxns.isEmpty()) {
+            srcTxns.set(srcTxns.size() - 1, new Transaction(txId, "TRANSFER_OUT", amount, "Transferred to " + dest.getAccountNumber() + " (" + dest.getCustomerName() + ")"));
+        } else {
+            source.addTransaction(new Transaction(txId, "TRANSFER_OUT", amount, "Transferred to " + dest.getAccountNumber() + " (" + dest.getCustomerName() + ")"));
+        }
+        java.util.List<Transaction> dstTxns = dest.getTransactions();
+        if (!dstTxns.isEmpty()) {
+            dstTxns.set(dstTxns.size() - 1, new Transaction(txId, "TRANSFER_IN", amount, "Received from " + source.getAccountNumber() + " (" + source.getCustomerName() + ")"));
+        } else {
+            dest.addTransaction(new Transaction(txId, "TRANSFER_IN", amount, "Received from " + source.getAccountNumber() + " (" + source.getCustomerName() + ")"));
+        }
 
         // Award reward coins on transfers
         rewardsManager.awardTransactionReward(fromAccNo, amount);
 
         BankFileManager.saveAccountsToFile(accounts);
         notifyListeners(fromAccNo, "TRANSFER", amount, "Transferred Rs. " + amount + " to " + toAccNo);
+    }
+
+    // Transfer Funds to any Mobile Number / External Bank Holder
+    public String transferToExternal(String fromAccNo, String recipientMobile, String recipientName, String bankName, double amount, String note)
+            throws InvalidAccountException, InsufficientFundsException {
+        if (recipientMobile == null || !recipientMobile.trim().matches("\\d{10}")) {
+            throw new IllegalArgumentException("Please enter a valid 10-digit mobile number.");
+        }
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Transfer amount must be positive.");
+        }
+
+        Account source = getAccount(fromAccNo);
+        source.withdraw(amount);
+
+        String cleanMobile = recipientMobile.trim();
+        String cleanName = (recipientName != null && !recipientName.trim().isEmpty()) ? recipientName.trim() : "Mobile Holder";
+        String cleanBank = (bankName != null && !bankName.trim().isEmpty()) ? bankName.trim() : "Other Bank";
+        String cleanNote = (note != null && !note.trim().isEmpty()) ? " - " + note.trim() : "";
+        String txId = "TRF" + (int)(Math.random() * 90000 + 10000);
+
+        java.util.List<Transaction> srcTxns = source.getTransactions();
+        String desc = "Paid to " + cleanName + " (" + cleanMobile + " • " + cleanBank + ")" + cleanNote;
+        if (!srcTxns.isEmpty()) {
+            srcTxns.set(srcTxns.size() - 1, new Transaction(txId, "TRANSFER_OUT", amount, desc));
+        } else {
+            source.addTransaction(new Transaction(txId, "TRANSFER_OUT", amount, desc));
+        }
+
+        rewardsManager.awardTransactionReward(fromAccNo, amount);
+        BankFileManager.saveAccountsToFile(accounts);
+        notifyListeners(fromAccNo, "TRANSFER", amount, "Transferred Rs. " + amount + " to " + cleanName + " (" + cleanMobile + " - " + cleanBank + ")");
+        return txId;
     }
 
     // Create New Account

@@ -185,12 +185,26 @@ public class SimpleBankHttpServer {
             try {
                 String from = body.get("fromAccount");
                 String to = body.get("toAccount");
+                String recipientMobile = body.get("recipientMobile");
+                String recipientName = body.get("recipientName");
+                String bankName = body.get("bankName");
+                String note = body.get("note");
                 double amount = Double.parseDouble(body.get("amount"));
 
-                bankService.transfer(from, to, amount);
-                int coins = bankService.getRewardsManager().getCoins(from);
-                sendJson(exchange, 200, String.format(Locale.US,
-                        "{\"success\":true,\"message\":\"Payment of ₹%.2f sent successfully!\",\"coins\":%d}", amount, coins));
+                if (recipientMobile != null && !recipientMobile.trim().isEmpty()) {
+                    String txId = bankService.transferToExternal(from, recipientMobile, recipientName, bankName, amount, note);
+                    int coins = bankService.getRewardsManager().getCoins(from);
+                    String cleanName = (recipientName != null && !recipientName.trim().isEmpty()) ? recipientName.trim() : "Mobile Holder";
+                    String cleanBank = (bankName != null && !bankName.trim().isEmpty()) ? bankName.trim() : "Other Bank";
+                    sendJson(exchange, 200, String.format(Locale.US,
+                            "{\"success\":true,\"txId\":\"%s\",\"amount\":%.2f,\"recipientMobile\":\"%s\",\"recipientName\":\"%s\",\"bankName\":\"%s\",\"coins\":%d,\"message\":\"Payment of ₹%.2f sent successfully!\"}",
+                            txId, amount, escape(recipientMobile.trim()), escape(cleanName), escape(cleanBank), coins, amount));
+                } else {
+                    bankService.transfer(from, to, amount);
+                    int coins = bankService.getRewardsManager().getCoins(from);
+                    sendJson(exchange, 200, String.format(Locale.US,
+                            "{\"success\":true,\"amount\":%.2f,\"coins\":%d,\"message\":\"Payment of ₹%.2f sent successfully!\"}", amount, coins, amount));
+                }
             } catch (Exception e) {
                 sendJson(exchange, 400, "{\"success\":false,\"message\":\"" + escape(e.getMessage()) + "\"}");
             }

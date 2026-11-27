@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5.1">
+  <link rel="stylesheet" href="style.css?v=5.2">
   <script>
     (function () {
-      var APP_VER = "5.1";
+      var APP_VER = "5.2";
       localStorage.removeItem("smartpay_logged_user");
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -489,16 +489,35 @@
         <!-- ============================================== -->
         <section id="view-send" class="page-view">
           <div class="page-top-bar">
-            <h2>Send Money / Transfer</h2>
-            <p>Instant UPI &amp; Inter-Account Bank Transfer with Zero Fees</p>
+            <h2>Send Money / Pay Anyone</h2>
+            <p>Instant Mobile &amp; Other Bank Transfer with Zero Fees</p>
           </div>
 
           <div class="send-layout-grid">
             <div class="panel-card">
               <form onsubmit="executeTransfer(event)">
                 <div class="form-group">
-                  <label class="form-label">Select Beneficiary Account</label>
-                  <select id="transfer-to-account" class="form-input" required></select>
+                  <label class="form-label">Recipient Mobile Number</label>
+                  <input type="tel" id="transfer-mobile" class="form-input" placeholder="Enter 10-digit mobile number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Recipient Name</label>
+                  <input type="text" id="transfer-recipient-name" class="form-input" placeholder="e.g. Acme Services or Rahul Sharma" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Recipient Bank</label>
+                  <select id="transfer-bank" class="form-input" required>
+                    <option value="HDFC Bank">HDFC Bank</option>
+                    <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                    <option value="ICICI Bank">ICICI Bank</option>
+                    <option value="Axis Bank">Axis Bank</option>
+                    <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                    <option value="Canara Bank">Canara Bank</option>
+                    <option value="Indian Bank">Indian Bank</option>
+                    <option value="Other Bank / UPI">Other Bank / UPI</option>
+                  </select>
                 </div>
 
                 <div class="form-group">
@@ -525,9 +544,9 @@
             <div class="panel-card help-side-card">
               <h3 class="panel-title">Transfer Rules</h3>
               <ul class="feature-bullets">
-                <li>⚡ <strong>Instant Settlement</strong> directly to beneficiary account</li>
+                <li>⚡ <strong>Instant Settlement</strong> to any mobile or bank holder</li>
                 <li>🪙 <strong>2 Reward Coins</strong> earned per ₹100 transferred</li>
-                <li>🛡️ <strong>PIN Protected</strong> and verified securely</li>
+                <li>🛡️ <strong>PIN Protected</strong> and verified by Java backend</li>
                 <li>📜 <strong>Logged to Passbook</strong> in real time</li>
               </ul>
             </div>
@@ -897,6 +916,37 @@
     </div>
   </div>
 
-  <script src="app.js?v=5.1"></script>
+  <!-- Modal: Payment Complete Popup -->
+  <div id="modal-payment-success" class="modal-backdrop">
+    <div class="modal-card payment-success-card">
+      <div class="success-check-circle" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2 class="success-title">Payment complete!</h2>
+      <div class="success-amount-hero" id="success-amount-display">₹0</div>
+      <p class="success-subtitle">sent successfully.</p>
+
+      <div class="success-paid-box">
+        <div class="success-paid-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#155e3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+        </div>
+        <div class="success-paid-info">
+          <span class="paid-to-label">Paid to:</span>
+          <strong class="paid-to-name" id="success-recipient-display">Recipient</strong>
+          <span class="paid-to-meta" id="success-meta-display">Today</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-success-done" onclick="closePaymentSuccessModal()">Done</button>
+      <button type="button" class="btn-view-receipt" onclick="viewTransferReceipt()">View Receipt</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=5.2"></script>
 </body>
 </html>

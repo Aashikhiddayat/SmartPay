@@ -1357,3 +1357,134 @@ input:checked + .slider:before { transform: translateX(20px); }
     font-weight: 800;
   }
 }
+
+/* ==========================================
+   PAYMENT COMPLETE POPUP MODAL
+   ========================================== */
+.payment-success-card {
+  text-align: center;
+  padding: 2.25rem 1.75rem 1.75rem;
+  max-width: 390px;
+  border-radius: 26px;
+}
+
+.success-check-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #14532d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.1rem;
+  box-shadow: 0 10px 24px rgba(20, 83, 45, 0.25);
+}
+
+.success-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.45rem;
+}
+
+.success-amount-hero {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.success-subtitle {
+  font-size: 0.92rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.success-paid-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 0.95rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+
+.success-paid-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #dcfce7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.success-paid-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.paid-to-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.paid-to-name {
+  font-size: 0.96rem;
+  color: #0f172a;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paid-to-meta {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.btn-success-done {
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  border-radius: 999px;
+  border: none;
+  background: #14532d;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-success-done:hover {
+  background: #166534;
+}
+
+.btn-success-done:active {
+  transform: scale(0.99);
+}
+
+.btn-view-receipt {
+  margin-top: 0.85rem;
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-view-receipt:hover {
+  color: #0f172a;
+  text-decoration: underline;
+}
