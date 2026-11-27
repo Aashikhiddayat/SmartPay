@@ -38,7 +38,7 @@ const QUICK_SERVICES = [
 
 // Initialize Dashboard
 document.addEventListener("DOMContentLoaded", () => {
-  const saved = localStorage.getItem("smartpay_logged_user");
+  const saved = sessionStorage.getItem("smartpay_logged_user");
   if (!saved) {
     window.location.href = "login.html";
     return;
@@ -114,7 +114,7 @@ async function loadUserData(showFeedback = false) {
     if (res.ok) {
       const data = await res.json();
       currentUser = data;
-      localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
+      sessionStorage.setItem("smartpay_logged_user", JSON.stringify(data));
       setLiveIndicator(true);
       if (showFeedback) showToast("Synced with SmartPay server", "success");
     } else {
@@ -762,6 +762,7 @@ function closeModal(id) {
 }
 
 function userLogout() {
+  sessionStorage.removeItem("smartpay_logged_user");
   localStorage.removeItem("smartpay_logged_user");
   window.location.href = "login.html";
 }

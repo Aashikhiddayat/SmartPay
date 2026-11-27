@@ -10,10 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5.0">
+  <link rel="stylesheet" href="style.css?v=5.1">
   <script>
     (function () {
-      var APP_VER = "5.0";
+      var APP_VER = "5.1";
+      localStorage.removeItem("smartpay_logged_user");
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.getRegistrations().then(function (regs) {
           regs.forEach(function (r) { r.unregister(); });
@@ -33,7 +34,7 @@
           return;
         }
       }
-      if (!localStorage.getItem("smartpay_logged_user")) {
+      if (!sessionStorage.getItem("smartpay_logged_user")) {
         window.location.href = "login.html?v=" + APP_VER;
       }
     })();
@@ -896,6 +897,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=5.0"></script>
+  <script src="app.js?v=5.1"></script>
 </body>
 </html>

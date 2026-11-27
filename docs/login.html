@@ -9,7 +9,8 @@
   <title>SmartPay - Login &amp; Account Portal</title>
   <script>
     (function () {
-      var APP_VER = "5.0";
+      var APP_VER = "5.1";
+      localStorage.removeItem("smartpay_logged_user");
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.getRegistrations().then(function (regs) {
           regs.forEach(function (r) { r.unregister(); });
@@ -512,7 +513,7 @@
         });
         const data = await res.json();
         if (data.success) {
-          localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
+          sessionStorage.setItem("smartpay_logged_user", JSON.stringify(data));
           showToast(`Welcome back, ${data.customerName}!`, "success");
           setTimeout(() => { window.location.href = "index.html"; }, 600);
           return;
@@ -553,7 +554,7 @@
         });
         const data = await res.json();
         if (data.success) {
-          localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
+          sessionStorage.setItem("smartpay_logged_user", JSON.stringify(data));
           showToast(`Account created! Welcome, ${name}!`, "success");
           setTimeout(() => { window.location.href = "index.html"; }, 600);
           return;
