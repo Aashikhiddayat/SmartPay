@@ -148,18 +148,35 @@ public class BankService {
 
     // Create New Account
     public void createAccount(String type, String accNo, String name, String pin, double initialBalance, int tenure) {
+        if (accNo == null || accNo.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account number is required.");
+        }
+        String normalizedAccNo = accNo.trim();
+        if (accounts.containsKey(normalizedAccNo)) {
+            throw new IllegalArgumentException("Account number " + normalizedAccNo + " already exists.");
+        }
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Customer name is required.");
+        }
+        if (pin == null || pin.trim().length() < 4) {
+            throw new IllegalArgumentException("Security PIN must be at least 4 characters.");
+        }
+        if (initialBalance < 0) {
+            throw new IllegalArgumentException("Initial balance cannot be negative.");
+        }
+
         Account acc;
         if ("SAVINGS".equalsIgnoreCase(type)) {
-            acc = new SavingsAccount(accNo, name, pin, initialBalance);
+            acc = new SavingsAccount(normalizedAccNo, name.trim(), pin.trim(), initialBalance);
         } else if ("CURRENT".equalsIgnoreCase(type)) {
-            acc = new CurrentAccount(accNo, name, pin, initialBalance);
+            acc = new CurrentAccount(normalizedAccNo, name.trim(), pin.trim(), initialBalance);
         } else {
-            acc = new FixedDepositAccount(accNo, name, pin, initialBalance, tenure > 0 ? tenure : 12);
+            acc = new FixedDepositAccount(normalizedAccNo, name.trim(), pin.trim(), initialBalance, tenure > 0 ? tenure : 12);
         }
         String txId = "TXN" + (int)(Math.random() * 90000 + 10000);
         acc.addTransaction(new Transaction(txId, "OPENING_BALANCE", initialBalance, "Account opening balance"));
-        accounts.put(accNo, acc);
+        accounts.put(normalizedAccNo, acc);
         BankFileManager.saveAccountsToFile(accounts);
-        notifyListeners(accNo, "CREATE_ACCOUNT", initialBalance, "New " + type + " Account created for " + name);
+        notifyListeners(normalizedAccNo, "CREATE_ACCOUNT", initialBalance, "New " + type + " Account created for " + name.trim());
     }
 }

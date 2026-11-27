@@ -7,9 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="stylesheet" href="style.css?v=4.0">
   <script>
-    // Guard: If not logged in, immediately redirect to login page
     if (!localStorage.getItem("smartpay_logged_user")) {
       window.location.href = "login.html";
     }
@@ -19,462 +18,750 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast"></div>
 
-  <!-- Laptop & Mobile Full Responsive Layout Container (Max 1200px) -->
-  <div class="portal-layout">
-    
-    <!-- Top Desktop & Mobile Navigation Bar -->
-    <header class="portal-navbar">
-      <div class="nav-container">
-        
-        <!-- Left: Brand Logo & Simple Green Marker Only -->
-        <div class="nav-left">
-          <div class="brand-logo" onclick="navigateTo('dashboard')">
-            Smart<span class="highlight">Pay</span><span class="brand-dot"></span>
-          </div>
+  <div class="app-shell">
+    <!-- ============================================== -->
+    <!-- LEFT DARK PURPLE SIDEBAR                       -->
+    <!-- ============================================== -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <!-- Top Brand S Logo -->
+      <button class="sidebar-brand" onclick="navigateTo('dashboard')" title="SmartPay Home" aria-label="SmartPay Home">
+        <svg viewBox="0 0 40 40" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="spLogoGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <path d="M27.5 11.5C27.5 8.74 24.3 6.5 20.2 6.5H15.5C11.63 6.5 8.5 9.18 8.5 12.5C8.5 15.82 11.63 18.5 15.5 18.5H24.5C28.37 18.5 31.5 21.18 31.5 24.5C31.5 27.82 28.37 30.5 24.5 30.5H19.8C15.7 30.5 12.5 28.26 12.5 25.5" stroke="url(#spLogoGrad)" stroke-width="5.2" stroke-linecap="round"/>
+          <path d="M12.5 25.5C12.5 28.26 15.7 30.5 19.8 30.5H24.5C28.37 30.5 31.5 27.82 31.5 24.5" stroke="#38bdf8" stroke-width="5.2" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+      </button>
 
-          <!-- Clean Green Marker: NO Render, NO Links, NO 200 OK -->
-          <div class="live-marker-badge" title="System Live & Connected">
+      <!-- Sidebar Nav Icons -->
+      <nav class="sidebar-nav">
+        <button class="side-btn active" data-tab="dashboard" onclick="navigateTo('dashboard')" title="Dashboard">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+          </svg>
+        </button>
+
+        <button class="side-btn" data-tab="send" onclick="navigateTo('send')" title="Send Money">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2L15 22l-4-9-9-4 20-7z"/>
+          </svg>
+        </button>
+
+        <button class="side-btn" data-tab="passbook" onclick="navigateTo('passbook')" title="Passbook &amp; History">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </button>
+
+        <button class="side-btn" data-tab="rewards" onclick="navigateTo('rewards')" title="Rewards Hub">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1"/>
+            <path d="M12 8v13"/>
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+          </svg>
+        </button>
+
+        <button class="side-btn" data-tab="qr" onclick="navigateTo('qr')" title="My QR Code">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+          </svg>
+        </button>
+
+        <button class="side-btn" data-tab="profile" onclick="navigateTo('profile')" title="Account &amp; Profile">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </button>
+
+        <button class="side-btn" data-tab="settings" onclick="navigateTo('settings')" title="Settings">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.03 1.4 1.11H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Subtle bottom decorative wave -->
+      <div class="sidebar-wave" aria-hidden="true"></div>
+    </aside>
+
+    <!-- ============================================== -->
+    <!-- MAIN WORKSPACE AREA                            -->
+    <!-- ============================================== -->
+    <div class="main-area">
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <div class="header-left">
+          <div class="brand-wordmark" onclick="navigateTo('dashboard')">
+            <span class="brand-smart">Smart</span><span class="brand-pay">Pay</span>
+          </div>
+          <button type="button" class="live-pill" onclick="checkServerStatus()" title="System Live &amp; Connected">
             <span class="live-dot" id="live-dot"></span>
-            <span>Live</span>
-          </div>
-        </div>
-
-        <!-- Center: Desktop Navigation Tabs -->
-        <nav class="nav-center">
-          <button class="nav-tab active" data-tab="dashboard" onclick="navigateTo('dashboard')">
-            <span>📊</span> Dashboard
+            <span id="live-status-text">Live</span>
           </button>
-          <button class="nav-tab" data-tab="send" onclick="navigateTo('send')">
-            <span>💸</span> Send Money
-          </button>
-          <button class="nav-tab" data-tab="passbook" onclick="navigateTo('passbook')">
-            <span>📜</span> Passbook
-          </button>
-          <button class="nav-tab" data-tab="rewards" onclick="navigateTo('rewards')">
-            <span>🪙</span> Rewards Hub
-          </button>
-          <button class="nav-tab" data-tab="qr" onclick="navigateTo('qr')">
-            <span>📱</span> My QR
-          </button>
-        </nav>
-
-        <!-- Right: User Profile & Sign Out -->
-        <div class="nav-right">
-          <div class="rewards-badge-nav" onclick="navigateTo('rewards')" title="Open Rewards Hub">
-            <span>🪙</span>
-            <span id="nav-coins-count">50</span> Coins
-          </div>
-
-          <div class="user-chip-menu">
-            <div class="user-avatar-sm" id="nav-avatar">RS</div>
-            <div class="user-meta-sm">
-              <span class="nav-user-name" id="nav-user-name">Rahul Sharma</span>
-              <span class="nav-user-acc" id="nav-user-acc">SB-1001</span>
-            </div>
-            <button class="btn-signout" onclick="userLogout()" title="Sign Out">
-              <span>Sign Out</span>
-            </button>
-          </div>
         </div>
 
-      </div>
-    </header>
-
-
-    <!-- Main Content Container (Wide Layout for Laptops, Fluid for Mobile) -->
-    <main class="portal-main">
-
-      <!-- ============================================== -->
-      <!-- TAB 1: MAIN DASHBOARD OVERVIEW                 -->
-      <!-- ============================================== -->
-      <section id="view-dashboard" class="page-view active">
-        
-        <!-- Top 3-Column Stats Grid (Laptop Optimized) -->
-        <div class="stats-top-grid">
-          
-          <!-- Card 1: Balance & UPI ID -->
-          <div class="dash-card card-balance-hero">
-            <div class="card-hero-header">
-              <span class="card-hero-label">Available Bank Balance</span>
-              <span class="acc-type-chip" id="dash-acc-type">Savings Account</span>
-            </div>
-            <div class="balance-number" id="dash-balance">₹25,000.00</div>
-            
-            <div class="upi-box-hero">
-              <div class="upi-text-group">
-                <span class="upi-prefix">UPI ID:</span>
-                <span class="upi-string" id="dash-upi-id">user@smartpay</span>
-              </div>
-              <button class="btn-copy-chip" onclick="copyUpiId()">Copy</button>
-            </div>
-
-            <div class="balance-btn-group">
-              <button class="btn-hero-action" onclick="navigateTo('send')">
-                <span>💸</span> Send Money
-              </button>
-              <button class="btn-hero-action" onclick="openDepositModal()">
-                <span>➕</span> Add Money
-              </button>
-              <button class="btn-hero-action" onclick="openWithdrawModal()">
-                <span>🏧</span> Cash Out
-              </button>
-            </div>
-          </div>
-
-          <!-- Card 2: Rewards Summary & Quick Redeem -->
-          <div class="dash-card card-rewards-hero" onclick="navigateTo('rewards')">
-            <div class="rewards-top-row">
-              <div class="coin-badge-glow">🪙</div>
-              <div>
-                <span class="card-hero-label">Rewards Balance</span>
-                <div class="coin-huge-val" id="dash-coins">50 Coins</div>
-              </div>
-            </div>
-            <div class="cashback-equiv-line">
-              Worth <strong id="dash-cashback-val">₹5.00</strong> real bank balance
-            </div>
-            <p class="rewards-micro-note">Earn 2 coins for every ₹100 transferred!</p>
-            <div class="open-rewards-link">
-              <span>Open Rewards Hub &amp; Redeem</span>
-              <span>&rarr;</span>
-            </div>
-          </div>
-
-          <!-- Card 3: Account Security & Status (Clean, No Render Links) -->
-          <div class="dash-card card-account-info">
-            <div class="card-hero-header">
-              <h3 class="card-heading-sm">Account &amp; Security</h3>
-              <span class="badge-green-live"><span class="tiny-dot"></span> Active</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Account Number:</span>
-              <strong id="dash-acc-no">SB-1001</strong>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Primary Holder:</span>
-              <strong id="dash-holder-name">Rahul Sharma</strong>
-            </div>
-            <div class="info-row">
-              <span class="info-label">PIN Protection:</span>
-              <span class="text-green-bold">✓ Verified &amp; Encrypted</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Settlement Mode:</span>
-              <span>Instant Real-Time</span>
-            </div>
-            <button class="btn-check-balance-dash" onclick="openBalanceModal()">
-              <span>👛 View Balance Statement</span>
-            </button>
-          </div>
-
-        </div>
-
-        <!-- Quick 4-Grid Banking Actions -->
-        <h2 class="section-title">Quick Banking Services</h2>
-        <div class="services-row-grid">
-          <div class="service-box" onclick="navigateTo('send')">
-            <div class="service-icon-circle green-bg">👤</div>
-            <div class="service-meta">
-              <strong>Transfer to Account</strong>
-              <small>Zero-fee instant transfer</small>
-            </div>
-          </div>
-          <div class="service-box" onclick="openDepositModal()">
-            <div class="service-icon-circle blue-bg">📥</div>
-            <div class="service-meta">
-              <strong>Add Money (Deposit)</strong>
-              <small>Top up your balance</small>
-            </div>
-          </div>
-          <div class="service-box" onclick="openWithdrawModal()">
-            <div class="service-icon-circle purple-bg">🏧</div>
-            <div class="service-meta">
-              <strong>Cash Withdrawal</strong>
-              <small>Fast cash payout</small>
-            </div>
-          </div>
-          <div class="service-box" onclick="openBalanceModal()">
-            <div class="service-icon-circle cyan-bg">👛</div>
-            <div class="service-meta">
-              <strong>Check Balance</strong>
-              <small>View available balance</small>
-            </div>
-          </div>
-        </div>
-
-        <!-- Split Grid (Recent Transactions & Bill Payments) -->
-        <div class="split-dash-grid">
-          
-          <!-- Left: Recent Transactions Table -->
-          <div class="dash-card">
-            <div class="card-header-between">
-              <h3 class="card-heading">Recent Transactions</h3>
-              <button class="btn-view-all" onclick="navigateTo('passbook')">View All Passbook &rarr;</button>
-            </div>
-            <div class="tx-list-dash" id="dash-recent-txns">
-              <!-- Rendered via JS -->
-            </div>
-          </div>
-
-          <!-- Right: Bill Payments Grid -->
-          <div class="dash-card">
-            <div class="card-header-between">
-              <h3 class="card-heading">Bill Payments</h3>
-              <span class="badge-zero-fee">₹0 Platform Fee</span>
-            </div>
-            <div class="bills-tiles-grid">
-              <div class="bill-tile" onclick="openBillModal('Mobile Recharge')">
-                <div class="bill-icon">📱</div>
-                <span>Mobile Recharge</span>
-              </div>
-              <div class="bill-tile" onclick="openBillModal('Electricity Bill')">
-                <div class="bill-icon">💡</div>
-                <span>Electricity</span>
-              </div>
-              <div class="bill-tile" onclick="openBillModal('Credit Card Bill')">
-                <span class="popular-tag">Popular</span>
-                <div class="bill-icon">💳</div>
-                <span>Credit Card</span>
-              </div>
-              <div class="bill-tile" onclick="openBillModal('Broadband Bill')">
-                <div class="bill-icon">🌐</div>
-                <span>Broadband</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- ============================================== -->
-      <!-- TAB 2: SEND MONEY (Wide Laptop Form)           -->
-      <!-- ============================================== -->
-      <section id="view-send" class="page-view">
-        <div class="page-top-bar">
-          <h2>Send Money / Transfer</h2>
-          <p>Instant UPI &amp; Inter-Account Bank Transfer with Zero Fees</p>
-        </div>
-
-        <div class="send-layout-grid">
-          <div class="dash-card">
-            <form onsubmit="executeTransfer(event)">
-              <div class="form-group">
-                <label class="form-label">Select Beneficiary Account</label>
-                <select id="transfer-to-account" class="form-input" required></select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Transfer Amount (₹)</label>
-                <input type="number" id="transfer-amount" class="form-input amount-huge" placeholder="0.00" min="1" step="any" required>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Payment Note (Optional)</label>
-                <input type="text" id="transfer-note" class="form-input" placeholder="e.g. Rent, Groceries, Project fees">
-              </div>
-
-              <div class="rewards-notice-pill">
-                <span>🪙</span>
-                <span>You will earn <strong>2 coins per ₹100</strong> sent automatically!</span>
-              </div>
-
-              <button type="submit" class="btn-primary-green" id="btn-transfer-submit">
-                <span>Confirm &amp; Pay Securely</span>
-              </button>
-            </form>
-          </div>
-
-          <div class="dash-card help-side-card">
-            <h3 class="card-heading">Transfer Rules</h3>
-            <ul class="feature-bullets">
-              <li>⚡ <strong>Instant Settlement</strong> directly to beneficiary account</li>
-              <li>🪙 <strong>2 Reward Coins</strong> earned per ₹100 transferred</li>
-              <li>🛡️ <strong>PIN Protected</strong> and verified securely</li>
-              <li>📜 <strong>Logged to Passbook</strong> in real time</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-
-      <!-- ============================================== -->
-      <!-- TAB 3: PASSBOOK / TRANSACTION HISTORY          -->
-      <!-- ============================================== -->
-      <section id="view-passbook" class="page-view">
-        <div class="page-top-bar flex-between">
-          <div>
-            <h2>Transaction Passbook</h2>
-            <p>Complete historical ledger of all debits and credits</p>
-          </div>
-          <button class="btn-secondary-white" onclick="loadUserData(true)">🔄 Refresh Passbook</button>
-        </div>
-
-        <div class="dash-card">
-          <div class="filter-tabs-row">
-            <button class="filter-tab active" onclick="filterPassbook('ALL', this)">All Transactions</button>
-            <button class="filter-tab" onclick="filterPassbook('CREDIT', this)">Received / Deposits</button>
-            <button class="filter-tab" onclick="filterPassbook('DEBIT', this)">Sent / Withdrawals</button>
-          </div>
-
-          <div class="full-tx-table" id="passbook-list">
-            <!-- Rendered via JS -->
-          </div>
-        </div>
-      </section>
-
-
-      <!-- ============================================== -->
-      <!-- TAB 4: REWARDS HUB (Dedicated Full Page)       -->
-      <!-- ============================================== -->
-      <section id="view-rewards" class="page-view">
-        <div class="page-top-bar">
-          <h2>🪙 Rewards &amp; Cashback Hub</h2>
-          <p>Earn coins on transactions and convert them into real bank balance</p>
-        </div>
-
-        <div class="rewards-page-grid">
-          
-          <!-- Rewards Hero Box -->
-          <div class="dash-card rewards-hero-banner">
-            <div class="coin-mega-icon">🪙</div>
-            <div class="coin-mega-amount" id="rewards-hub-coins">50 Coins</div>
-            <div class="cashback-mega-line" id="rewards-hub-cash">Equivalent to ₹5.00 Real Cash Balance</div>
-
-            <!-- Redemption Options Grid -->
-            <div class="redeem-options-panel">
-              <span class="redeem-panel-label">Choose Amount to Redeem:</span>
-              <div class="redeem-btn-row">
-                <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(10)">
-                  <span>🪙 10 Coins</span>
-                  <small>= ₹1.00 Cash</small>
-                </button>
-                <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(20)">
-                  <span>🪙 20 Coins</span>
-                  <small>= ₹2.00 Cash</small>
-                </button>
-                <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(50)">
-                  <span>🪙 50 Coins</span>
-                  <small>= ₹5.00 Cash</small>
-                </button>
-                <button type="button" class="btn-redeem-chip gold-highlight" onclick="redeemAllCoins()">
-                  <span>⚡ Redeem All</span>
-                  <small>Max Cashback</small>
-                </button>
-              </div>
-            </div>
-
-            <small class="redeem-rate-text">Rate: 10 Coins = ₹1.00 Instant Cash Credit</small>
-          </div>
-
-          <!-- Rewards Rules Box -->
-          <div class="dash-card">
-            <h3 class="card-heading">Rewards Program</h3>
-            <div class="rules-step-list">
-              <div class="rule-item">
-                <span class="rule-badge">1</span>
-                <div>
-                  <strong>Send Payments &amp; Transfers</strong>
-                  <p>Earn 2 reward coins on every ₹100 transferred to any beneficiary.</p>
-                </div>
-              </div>
-              <div class="rule-item">
-                <span class="rule-badge">2</span>
-                <div>
-                  <strong>Welcome Bonus</strong>
-                  <p>Every newly opened account gets 50 coins gifted on registration.</p>
-                </div>
-              </div>
-              <div class="rule-item">
-                <span class="rule-badge">3</span>
-                <div>
-                  <strong>Direct Redemption</strong>
-                  <p>Convert your coins into real money deposited straight into your balance with one click!</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-
-      <!-- ============================================== -->
-      <!-- TAB 5: MY QR & UPI DETAILS                     -->
-      <!-- ============================================== -->
-      <section id="view-qr" class="page-view">
-        <div class="page-top-bar text-center">
-          <h2>My Payment QR Code</h2>
-          <p>Scan to send money directly to this account via SmartPay</p>
-        </div>
-
-        <div class="qr-card-center">
-          <div class="qr-svg-wrapper">
-            <svg viewBox="0 0 200 200" width="200" height="200">
-              <rect width="200" height="200" fill="#ffffff"/>
-              <rect x="20" y="20" width="45" height="45" fill="#0f172a"/>
-              <rect x="27" y="27" width="31" height="31" fill="#ffffff"/>
-              <rect x="34" y="34" width="17" height="17" fill="#0f172a"/>
-              <rect x="135" y="20" width="45" height="45" fill="#0f172a"/>
-              <rect x="142" y="27" width="31" height="31" fill="#ffffff"/>
-              <rect x="149" y="34" width="17" height="17" fill="#0f172a"/>
-              <rect x="20" y="135" width="45" height="45" fill="#0f172a"/>
-              <rect x="27" y="142" width="31" height="31" fill="#ffffff"/>
-              <rect x="34" y="149" width="17" height="17" fill="#0f172a"/>
-              <rect x="80" y="25" width="12" height="12" fill="#0f172a"/>
-              <rect x="105" y="35" width="15" height="15" fill="#0f172a"/>
-              <rect x="85" y="65" width="30" height="15" fill="#00b05e"/>
-              <rect x="25" y="85" width="15" height="30" fill="#0f172a"/>
-              <rect x="65" y="85" width="15" height="15" fill="#0f172a"/>
-              <rect x="90" y="90" width="20" height="20" fill="#00b05e"/>
-              <rect x="120" y="80" width="15" height="25" fill="#0f172a"/>
-              <rect x="150" y="85" width="25" height="15" fill="#0f172a"/>
-              <rect x="80" y="125" width="20" height="15" fill="#0f172a"/>
-              <rect x="110" y="125" width="25" height="20" fill="#0f172a"/>
-              <rect x="80" y="155" width="35" height="20" fill="#00b05e"/>
-              <rect x="130" y="155" width="15" height="25" fill="#0f172a"/>
-              <rect x="155" y="140" width="20" height="35" fill="#0f172a"/>
+        <!-- Center Search Input -->
+        <div class="header-search-wrap">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
             </svg>
+            <input type="text" id="global-search" placeholder="Search" autocomplete="off" oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)">
+          </div>
+          <div id="search-results-dropdown" class="search-dropdown hidden"></div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="header-right">
+          <!-- Notification Bell -->
+          <div class="popover-anchor">
+            <button type="button" class="icon-circle-btn" id="btn-notifications" onclick="toggleNotifications(event)" title="Notifications" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span class="notif-dot" id="notif-dot"></span>
+            </button>
+            <div id="notifications-popover" class="header-popover hidden">
+              <div class="popover-head">
+                <strong>Notifications</strong>
+                <button type="button" class="popover-link" onclick="markNotificationsRead()">Mark read</button>
+              </div>
+              <div id="notifications-list" class="popover-list"></div>
+            </div>
           </div>
 
-          <h3 id="qr-holder-name">Rahul Sharma</h3>
-          <p class="qr-upi-text" id="qr-upi-val">rahul@smartpay</p>
-          <span class="qr-badge-acc" id="qr-acc-details">SB-1001 • Savings Account</span>
-
-          <button class="btn-primary-green" onclick="copyUpiId()" style="margin-top: 1.5rem; max-width: 280px;">
-            <span>📋 Copy UPI ID</span>
+          <!-- Coins Pill -->
+          <button type="button" class="coins-pill" onclick="navigateTo('rewards')" title="Open Rewards Hub">
+            <span class="coin-icon-svg">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#f59e0b"/>
+                <circle cx="12" cy="12" r="7.5" fill="#fbbf24"/>
+                <path d="M12 7.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#fef3c7"/>
+              </svg>
+            </span>
+            <span id="nav-coins-count">0</span>
           </button>
+
+          <!-- User Avatar & Dropdown -->
+          <div class="popover-anchor">
+            <button type="button" class="user-profile-trigger" onclick="toggleProfileMenu(event)" title="Account Menu">
+              <span class="avatar-green" id="nav-avatar">RS</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+            <div id="profile-popover" class="header-popover profile-popover hidden">
+              <div class="profile-pop-info">
+                <strong id="nav-user-name">Rahul Sharma</strong>
+                <small id="nav-user-acc">SB-1001</small>
+                <span class="pop-upi" id="pop-upi-id">rahul@smartpay</span>
+              </div>
+              <div class="pop-divider"></div>
+              <button type="button" class="pop-menu-item" onclick="navigateTo('profile'); closeAllPopovers();">👤 My Profile &amp; Security</button>
+              <button type="button" class="pop-menu-item" onclick="navigateTo('qr'); closeAllPopovers();">📱 My Payment QR</button>
+              <button type="button" class="pop-menu-item" onclick="navigateTo('settings'); closeAllPopovers();">⚙️ Settings</button>
+              <div class="pop-divider"></div>
+              <button type="button" class="pop-menu-item danger" onclick="userLogout()">🚪 Sign Out</button>
+            </div>
+          </div>
         </div>
-      </section>
+      </header>
 
-    </main>
+      <!-- Main Views Container -->
+      <main class="portal-main">
 
+        <!-- ============================================== -->
+        <!-- VIEW 1: DASHBOARD                              -->
+        <!-- ============================================== -->
+        <section id="view-dashboard" class="page-view active">
+          
+          <!-- Row 1: Balance Hero Card + 3 Action Tiles -->
+          <div class="hero-top-row">
+            <!-- Purple Gradient Balance Card -->
+            <div class="balance-hero-card">
+              <div class="balance-wave-bg" aria-hidden="true">
+                <svg viewBox="0 0 400 160" preserveAspectRatio="none">
+                  <path d="M0,120 C90,80 160,150 260,95 C330,55 370,70 400,40 L400,160 L0,160 Z" fill="rgba(168, 85, 247, 0.25)"/>
+                  <path d="M120,160 C210,100 280,145 400,85 L400,160 Z" fill="rgba(192, 132, 252, 0.18)"/>
+                </svg>
+              </div>
 
-    <!-- Mobile Sticky Bottom Navigation Bar (Hidden on Laptop) -->
-    <nav class="mobile-bottom-nav">
-      <div class="mob-tab active" data-tab="dashboard" onclick="navigateTo('dashboard')">
-        <span>📊</span><small>Home</small>
-      </div>
-      <div class="mob-tab" data-tab="send" onclick="navigateTo('send')">
+              <div class="balance-card-inner">
+                <div class="balance-left-group">
+                  <div class="wallet-glass-icon">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                    </svg>
+                  </div>
+                  <div class="balance-text-stack">
+                    <span class="balance-label">Balance</span>
+                    <div class="balance-amount" id="dash-balance">₹0.00</div>
+                  </div>
+                </div>
+
+                <button type="button" class="eye-toggle-btn" id="btn-toggle-balance" onclick="toggleBalanceVisibility()" title="Show / Hide Balance" aria-label="Toggle Balance Visibility">
+                  <svg id="eye-icon-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg id="eye-icon-closed" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Pastel Quick Action Cards -->
+            <div class="hero-actions-trio">
+              <button type="button" class="hero-action-tile tile-send" onclick="navigateTo('send')">
+                <span class="tile-svg-wrap">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="#7c3aed">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                  </svg>
+                </span>
+                <span class="tile-label">Send</span>
+              </button>
+
+              <button type="button" class="hero-action-tile tile-add" onclick="openDepositModal()">
+                <span class="tile-svg-wrap">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                </span>
+                <span class="tile-label">Add</span>
+              </button>
+
+              <button type="button" class="hero-action-tile tile-withdraw" onclick="openWithdrawModal()">
+                <span class="tile-svg-wrap">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12"/>
+                    <path d="M7 10l5 5 5-5"/>
+                    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                  </svg>
+                </span>
+                <span class="tile-label">Withdraw</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: 9-Icon Quick Services Strip -->
+          <div class="quick-strip-grid">
+            <button type="button" class="strip-item" onclick="navigateTo('send')">
+              <span class="strip-icon-box bg-soft-green">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 7H4"/>
+                  <path d="M13 3l4 4-4 4"/>
+                  <path d="M7 17h13"/>
+                  <path d="M11 21l-4-4 4-4"/>
+                </svg>
+              </span>
+              <span class="strip-label">Transfer</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openDepositModal()">
+              <span class="strip-icon-box bg-soft-purple">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v11"/>
+                  <path d="M8 10l4 4 4-4"/>
+                  <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                </svg>
+              </span>
+              <span class="strip-label">Deposit</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openBalanceModal()">
+              <span class="strip-icon-box bg-soft-violet">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+              </span>
+              <span class="strip-label">Balance</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openBillModal('Mobile Recharge')">
+              <span class="strip-icon-box bg-soft-violet">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+                  <line x1="10" y1="18" x2="14" y2="18"/>
+                </svg>
+              </span>
+              <span class="strip-label">Recharge</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openBillModal('Electricity Bill')">
+              <span class="strip-icon-box bg-soft-amber">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="#facc15" stroke="#eab308" stroke-width="1.5" stroke-linejoin="round">
+                  <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>
+                </svg>
+              </span>
+              <span class="strip-label">Electricity</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openBillModal('Water Bill')">
+              <span class="strip-icon-box bg-soft-blue">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
+              </span>
+              <span class="strip-label">Water</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openBillModal('DTH Recharge')">
+              <span class="strip-icon-box bg-soft-violet">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="7" width="18" height="13" rx="2"/>
+                  <path d="M16 3l-4 4-4-4"/>
+                </svg>
+              </span>
+              <span class="strip-label">DTH</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openBillModal('Broadband Bill')">
+              <span class="strip-icon-box bg-soft-violet">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                  <circle cx="12" cy="19.5" r="1" fill="#7c3aed"/>
+                </svg>
+              </span>
+              <span class="strip-label">Broadband</span>
+            </button>
+
+            <button type="button" class="strip-item" onclick="openMoreServicesModal()">
+              <span class="strip-icon-box bg-soft-slate">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+              </span>
+              <span class="strip-label">More</span>
+            </button>
+          </div>
+
+          <!-- Row 3: Split Grid (Recent Transactions & Bill Payments) -->
+          <div class="bottom-split-grid">
+            
+            <!-- Left: Recent Transactions -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <h2 class="panel-title">Recent Transactions</h2>
+                <button type="button" class="circle-arrow-btn" onclick="navigateTo('passbook')" title="View All Passbook" aria-label="View All Transactions">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="M13 6l6 6-6 6"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="recent-tx-list" id="dash-recent-txns">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+
+            <!-- Right: Bill Payments -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <h2 class="panel-title">Bill Payments</h2>
+                <button type="button" class="circle-arrow-btn" onclick="openMoreServicesModal()" title="View All Bills" aria-label="View All Bill Payments">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="M13 6l6 6-6 6"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="bills-six-grid">
+                <button type="button" class="bill-mini-tile" onclick="openBillModal('Mobile Recharge')">
+                  <span class="bill-mini-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+                      <line x1="10" y1="18" x2="14" y2="18"/>
+                    </svg>
+                  </span>
+                  <span>Recharge</span>
+                </button>
+
+                <button type="button" class="bill-mini-tile" onclick="openBillModal('Electricity Bill')">
+                  <span class="bill-mini-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="#facc15" stroke="#eab308" stroke-width="1.5" stroke-linejoin="round">
+                      <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>
+                    </svg>
+                  </span>
+                  <span>Electricity</span>
+                </button>
+
+                <button type="button" class="bill-mini-tile" onclick="openBillModal('Water Bill')">
+                  <span class="bill-mini-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round">
+                      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                    </svg>
+                  </span>
+                  <span>Water</span>
+                </button>
+
+                <button type="button" class="bill-mini-tile" onclick="openBillModal('DTH Recharge')">
+                  <span class="bill-mini-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="7" width="18" height="13" rx="2"/>
+                      <path d="M16 3l-4 4-4-4"/>
+                    </svg>
+                  </span>
+                  <span>DTH</span>
+                </button>
+
+                <button type="button" class="bill-mini-tile" onclick="openBillModal('Broadband Bill')">
+                  <span class="bill-mini-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                      <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                      <circle cx="12" cy="19.5" r="1" fill="#7c3aed"/>
+                    </svg>
+                  </span>
+                  <span>Broadband</span>
+                </button>
+
+                <button type="button" class="bill-mini-tile" onclick="openMoreServicesModal()">
+                  <span class="bill-mini-icon">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                  </span>
+                  <span>More</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 2: SEND MONEY                             -->
+        <!-- ============================================== -->
+        <section id="view-send" class="page-view">
+          <div class="page-top-bar">
+            <h2>Send Money / Transfer</h2>
+            <p>Instant UPI &amp; Inter-Account Bank Transfer with Zero Fees</p>
+          </div>
+
+          <div class="send-layout-grid">
+            <div class="panel-card">
+              <form onsubmit="executeTransfer(event)">
+                <div class="form-group">
+                  <label class="form-label">Select Beneficiary Account</label>
+                  <select id="transfer-to-account" class="form-input" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Transfer Amount (₹)</label>
+                  <input type="number" id="transfer-amount" class="form-input amount-huge" placeholder="0.00" min="1" step="any" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Payment Note (Optional)</label>
+                  <input type="text" id="transfer-note" class="form-input" placeholder="e.g. Rent, Groceries, Project fees">
+                </div>
+
+                <div class="rewards-notice-pill">
+                  <span>🪙</span>
+                  <span>You will earn <strong>2 coins per ₹100</strong> sent automatically!</span>
+                </div>
+
+                <button type="submit" class="btn-primary-purple" id="btn-transfer-submit">
+                  Confirm &amp; Pay Securely
+                </button>
+              </form>
+            </div>
+
+            <div class="panel-card help-side-card">
+              <h3 class="panel-title">Transfer Rules</h3>
+              <ul class="feature-bullets">
+                <li>⚡ <strong>Instant Settlement</strong> directly to beneficiary account</li>
+                <li>🪙 <strong>2 Reward Coins</strong> earned per ₹100 transferred</li>
+                <li>🛡️ <strong>PIN Protected</strong> and verified securely</li>
+                <li>📜 <strong>Logged to Passbook</strong> in real time</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 3: PASSBOOK                               -->
+        <!-- ============================================== -->
+        <section id="view-passbook" class="page-view">
+          <div class="page-top-bar flex-between">
+            <div>
+              <h2>Transaction Passbook</h2>
+              <p>Complete historical ledger of all debits and credits</p>
+            </div>
+            <button type="button" class="btn-secondary-white" onclick="loadUserData(true)">🔄 Refresh Passbook</button>
+          </div>
+
+          <div class="panel-card">
+            <div class="filter-tabs-row">
+              <button type="button" class="filter-tab active" onclick="filterPassbook('ALL', this)">All Transactions</button>
+              <button type="button" class="filter-tab" onclick="filterPassbook('CREDIT', this)">Received / Deposits</button>
+              <button type="button" class="filter-tab" onclick="filterPassbook('DEBIT', this)">Sent / Withdrawals</button>
+            </div>
+
+            <div class="full-tx-table" id="passbook-list"></div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 4: REWARDS HUB                            -->
+        <!-- ============================================== -->
+        <section id="view-rewards" class="page-view">
+          <div class="page-top-bar">
+            <h2>🪙 Rewards &amp; Cashback Hub</h2>
+            <p>Earn coins on transactions and convert them into real bank balance</p>
+          </div>
+
+          <div class="rewards-page-grid">
+            <div class="panel-card rewards-hero-banner">
+              <div class="coin-mega-icon">🪙</div>
+              <div class="coin-mega-amount" id="rewards-hub-coins">0 Coins</div>
+              <div class="cashback-mega-line" id="rewards-hub-cash">Equivalent to ₹0.00 Real Cash Balance</div>
+
+              <div class="redeem-options-panel">
+                <span class="redeem-panel-label">Choose Amount to Redeem:</span>
+                <div class="redeem-btn-row">
+                  <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(10)">
+                    <span>🪙 10 Coins</span>
+                    <small>= ₹1.00 Cash</small>
+                  </button>
+                  <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(20)">
+                    <span>🪙 20 Coins</span>
+                    <small>= ₹2.00 Cash</small>
+                  </button>
+                  <button type="button" class="btn-redeem-chip" onclick="redeemCoinsOption(50)">
+                    <span>🪙 50 Coins</span>
+                    <small>= ₹5.00 Cash</small>
+                  </button>
+                  <button type="button" class="btn-redeem-chip gold-highlight" onclick="redeemAllCoins()">
+                    <span>⚡ Redeem All</span>
+                    <small>Max Cashback</small>
+                  </button>
+                </div>
+              </div>
+
+              <small class="redeem-rate-text">Rate: 10 Coins = ₹1.00 Instant Cash Credit</small>
+            </div>
+
+            <div class="panel-card">
+              <h3 class="panel-title" style="margin-bottom: 1rem;">Rewards Program</h3>
+              <div class="rules-step-list">
+                <div class="rule-item">
+                  <span class="rule-badge">1</span>
+                  <div>
+                    <strong>Send Payments &amp; Transfers</strong>
+                    <p>Earn 2 reward coins on every ₹100 transferred to any beneficiary.</p>
+                  </div>
+                </div>
+                <div class="rule-item">
+                  <span class="rule-badge">2</span>
+                  <div>
+                    <strong>Welcome Bonus</strong>
+                    <p>Every newly opened account gets 50 coins gifted on registration.</p>
+                  </div>
+                </div>
+                <div class="rule-item">
+                  <span class="rule-badge">3</span>
+                  <div>
+                    <strong>Direct Redemption</strong>
+                    <p>Convert your coins into real money deposited straight into your balance with one click!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 5: MY QR & UPI                            -->
+        <!-- ============================================== -->
+        <section id="view-qr" class="page-view">
+          <div class="page-top-bar text-center">
+            <h2>My Payment QR Code</h2>
+            <p>Scan to send money directly to this account via SmartPay</p>
+          </div>
+
+          <div class="qr-card-center">
+            <div class="qr-svg-wrapper">
+              <svg viewBox="0 0 200 200" width="200" height="200">
+                <rect width="200" height="200" fill="#ffffff"/>
+                <rect x="20" y="20" width="45" height="45" fill="#0f172a"/>
+                <rect x="27" y="27" width="31" height="31" fill="#ffffff"/>
+                <rect x="34" y="34" width="17" height="17" fill="#0f172a"/>
+                <rect x="135" y="20" width="45" height="45" fill="#0f172a"/>
+                <rect x="142" y="27" width="31" height="31" fill="#ffffff"/>
+                <rect x="149" y="34" width="17" height="17" fill="#0f172a"/>
+                <rect x="20" y="135" width="45" height="45" fill="#0f172a"/>
+                <rect x="27" y="142" width="31" height="31" fill="#ffffff"/>
+                <rect x="34" y="149" width="17" height="17" fill="#0f172a"/>
+                <rect x="80" y="25" width="12" height="12" fill="#0f172a"/>
+                <rect x="105" y="35" width="15" height="15" fill="#0f172a"/>
+                <rect x="85" y="65" width="30" height="15" fill="#7c3aed"/>
+                <rect x="25" y="85" width="15" height="30" fill="#0f172a"/>
+                <rect x="65" y="85" width="15" height="15" fill="#0f172a"/>
+                <rect x="90" y="90" width="20" height="20" fill="#7c3aed"/>
+                <rect x="120" y="80" width="15" height="25" fill="#0f172a"/>
+                <rect x="150" y="85" width="25" height="15" fill="#0f172a"/>
+                <rect x="80" y="125" width="20" height="15" fill="#0f172a"/>
+                <rect x="110" y="125" width="25" height="20" fill="#0f172a"/>
+                <rect x="80" y="155" width="35" height="20" fill="#7c3aed"/>
+                <rect x="130" y="155" width="15" height="25" fill="#0f172a"/>
+                <rect x="155" y="140" width="20" height="35" fill="#0f172a"/>
+              </svg>
+            </div>
+
+            <h3 id="qr-holder-name">Rahul Sharma</h3>
+            <p class="qr-upi-text" id="qr-upi-val">rahul@smartpay</p>
+            <span class="qr-badge-acc" id="qr-acc-details">SB-1001 • Savings Account</span>
+
+            <button type="button" class="btn-primary-purple" onclick="copyUpiId()" style="margin-top: 1.5rem; max-width: 280px;">
+              📋 Copy UPI ID
+            </button>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 6: PROFILE & ACCOUNT SECURITY             -->
+        <!-- ============================================== -->
+        <section id="view-profile" class="page-view">
+          <div class="page-top-bar">
+            <h2>Account &amp; Profile</h2>
+            <p>Your verified banking credentials, UPI ID, and security status</p>
+          </div>
+
+          <div class="send-layout-grid">
+            <div class="panel-card">
+              <div class="profile-hero-row">
+                <div class="avatar-green avatar-lg" id="prof-avatar">RS</div>
+                <div>
+                  <h3 id="dash-holder-name" style="font-size:1.25rem;">Rahul Sharma</h3>
+                  <span class="acc-badge-pill" id="dash-acc-type">Savings Account</span>
+                </div>
+              </div>
+              <div class="info-list">
+                <div class="info-row">
+                  <span>Account Number</span>
+                  <strong id="dash-acc-no">SB-1001</strong>
+                </div>
+                <div class="info-row">
+                  <span>UPI ID</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <strong id="dash-upi-id">rahul@smartpay</strong>
+                    <button type="button" class="btn-copy-sm" onclick="copyUpiId()">Copy</button>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <span>PIN Protection</span>
+                  <span class="text-green-bold">✓ Verified &amp; Encrypted</span>
+                </div>
+                <div class="info-row">
+                  <span>Settlement Mode</span>
+                  <span>Instant Real-Time</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h3 class="panel-title" style="margin-bottom: 1rem;">Quick Actions</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button type="button" class="btn-primary-purple" onclick="openBalanceModal()">View Balance Statement</button>
+                <button type="button" class="btn-secondary-white" onclick="navigateTo('qr')">Show My QR Code</button>
+                <button type="button" class="btn-danger-soft" onclick="userLogout()">Sign Out of SmartPay</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 7: SETTINGS                               -->
+        <!-- ============================================== -->
+        <section id="view-settings" class="page-view">
+          <div class="page-top-bar">
+            <h2>Preferences &amp; Settings</h2>
+            <p>Customize your SmartPay dashboard experience</p>
+          </div>
+
+          <div class="panel-card" style="max-width: 640px;">
+            <div class="setting-row">
+              <div>
+                <strong>Hide Balance by Default</strong>
+                <small>Mask your balance on the home screen until you click the eye icon</small>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-hide-balance" onchange="setBalanceHidden(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Live Server Sync</strong>
+                <small>Refresh latest balance &amp; passbook directly from the Java backend</small>
+              </div>
+              <button type="button" class="btn-secondary-white" onclick="loadUserData(true)">Sync Now</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Session Account</strong>
+                <small>Signed in as <span id="settings-acc-label">SB-1001</span></small>
+              </div>
+              <button type="button" class="btn-danger-soft" onclick="userLogout()">Sign Out</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Sticky Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button class="mob-tab active" data-tab="dashboard" onclick="navigateTo('dashboard')">
+        <span>🏠</span><small>Home</small>
+      </button>
+      <button class="mob-tab" data-tab="send" onclick="navigateTo('send')">
         <span>💸</span><small>Send</small>
-      </div>
-      <div class="mob-tab" data-tab="passbook" onclick="navigateTo('passbook')">
-        <span>📜</span><small>Passbook</small>
-      </div>
-      <div class="mob-tab" data-tab="rewards" onclick="navigateTo('rewards')">
-        <span>🪙</span><small>Rewards</small>
-      </div>
-      <div class="mob-tab" data-tab="qr" onclick="navigateTo('qr')">
+      </button>
+      <button class="mob-tab" data-tab="passbook" onclick="navigateTo('passbook')">
+        <span>📖</span><small>Passbook</small>
+      </button>
+      <button class="mob-tab" data-tab="rewards" onclick="navigateTo('rewards')">
+        <span>🎁</span><small>Rewards</small>
+      </button>
+      <button class="mob-tab" data-tab="qr" onclick="navigateTo('qr')">
         <span>📱</span><small>My QR</small>
-      </div>
+      </button>
     </nav>
-
   </div>
 
-
   <!-- ============================================== -->
-  <!-- MODALS (Deposit, Withdraw, Balance Check)      -->
+  <!-- MODALS                                         -->
   <!-- ============================================== -->
 
   <!-- Modal: Deposit / Add Money -->
@@ -482,14 +769,14 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3>Add Money to Balance</h3>
-        <button class="btn-close" onclick="closeModal('modal-deposit')">✕</button>
+        <button type="button" class="btn-close" onclick="closeModal('modal-deposit')">✕</button>
       </div>
       <form onsubmit="executeDeposit(event)">
         <div class="form-group">
           <label class="form-label">Top-up Amount (₹)</label>
           <input type="number" id="deposit-amount" class="form-input amount-huge" placeholder="0.00" min="1" step="any" required>
         </div>
-        <button type="submit" class="btn-primary-green">Confirm Add Money</button>
+        <button type="submit" class="btn-primary-purple" id="btn-deposit-submit">Confirm Add Money</button>
       </form>
     </div>
   </div>
@@ -499,34 +786,91 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3>Withdraw Cash / Payout</h3>
-        <button class="btn-close" onclick="closeModal('modal-withdraw')">✕</button>
+        <button type="button" class="btn-close" onclick="closeModal('modal-withdraw')">✕</button>
       </div>
       <form onsubmit="executeWithdraw(event)">
         <div class="form-group">
           <label class="form-label">Withdrawal Amount (₹)</label>
           <input type="number" id="withdraw-amount" class="form-input amount-huge" placeholder="0.00" min="1" step="any" required>
         </div>
-        <button type="submit" class="btn-primary-green">Confirm Cash Out</button>
+        <button type="submit" class="btn-primary-purple" id="btn-withdraw-submit">Confirm Cash Out</button>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Check Balance (Fix for missing balance modal) -->
+  <!-- Modal: Check Balance -->
   <div id="modal-balance" class="modal-backdrop">
     <div class="modal-card text-center">
       <div class="modal-header">
         <h3>Account Balance</h3>
-        <button class="btn-close" onclick="closeModal('modal-balance')">✕</button>
+        <button type="button" class="btn-close" onclick="closeModal('modal-balance')">✕</button>
       </div>
       <div class="balance-popup-body">
         <span class="popup-bal-label">Current Available Balance</span>
         <h1 class="popup-bal-amount" id="popup-balance-amount">₹0.00</h1>
         <p class="popup-bal-sub" id="popup-acc-details">Savings Account</p>
       </div>
-      <button class="btn-primary-green" onclick="closeModal('modal-balance')">Done</button>
+      <button type="button" class="btn-primary-purple" onclick="closeModal('modal-balance')">Done</button>
     </div>
   </div>
 
-  <script src="app.js?v=3.1"></script>
+  <!-- Modal: Bill Payment -->
+  <div id="modal-bill" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="bill-modal-title">Pay Bill</h3>
+        <button type="button" class="btn-close" onclick="closeModal('modal-bill')">✕</button>
+      </div>
+      <form onsubmit="executeBillPayment(event)">
+        <div class="form-group">
+          <label class="form-label" id="bill-ref-label">Consumer / Mobile Number</label>
+          <input type="text" id="bill-ref-input" class="form-input" placeholder="e.g. 9876543210 or CUST-4021" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bill Amount (₹)</label>
+          <input type="number" id="bill-amount-input" class="form-input amount-huge" placeholder="0.00" min="1" step="any" required>
+        </div>
+        <button type="submit" class="btn-primary-purple" id="btn-bill-submit">Pay Bill Instantly</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: More Services -->
+  <div id="modal-more" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>All SmartPay Services</h3>
+        <button type="button" class="btn-close" onclick="closeModal('modal-more')">✕</button>
+      </div>
+      <div class="more-services-grid">
+        <button type="button" class="bill-mini-tile" onclick="closeModal('modal-more'); openBillModal('Credit Card Bill')">
+          <span class="bill-mini-icon">💳</span>
+          <span>Credit Card</span>
+        </button>
+        <button type="button" class="bill-mini-tile" onclick="closeModal('modal-more'); openBillModal('Piped Gas Bill')">
+          <span class="bill-mini-icon">🔥</span>
+          <span>Gas Bill</span>
+        </button>
+        <button type="button" class="bill-mini-tile" onclick="closeModal('modal-more'); openBillModal('FASTag Recharge')">
+          <span class="bill-mini-icon">🚗</span>
+          <span>FASTag</span>
+        </button>
+        <button type="button" class="bill-mini-tile" onclick="closeModal('modal-more'); navigateTo('qr')">
+          <span class="bill-mini-icon">📱</span>
+          <span>My QR</span>
+        </button>
+        <button type="button" class="bill-mini-tile" onclick="closeModal('modal-more'); navigateTo('passbook')">
+          <span class="bill-mini-icon">📖</span>
+          <span>Passbook</span>
+        </button>
+        <button type="button" class="bill-mini-tile" onclick="closeModal('modal-more'); navigateTo('rewards')">
+          <span class="bill-mini-icon">🎁</span>
+          <span>Rewards</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=4.0"></script>
 </body>
 </html>

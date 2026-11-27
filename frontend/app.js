@@ -1,11 +1,40 @@
 // SmartPay - Modern Banking Client
 // Pure UI Layer: All business rules, validation, math & data persistence are executed by the Java Backend.
 
-const API_BASE = "https://smartpay-59lg.onrender.com/api";
+const API_BASE = (
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1" ||
+  window.location.protocol === "file:"
+)
+  ? "http://localhost:8080/api"
+  : "https://smartpay-59lg.onrender.com/api";
 
 let currentUser = null;
 let allAccounts = [];
 let currentPassbookFilter = "ALL";
+let isBalanceHidden = localStorage.getItem("smartpay_hide_balance") === "true";
+let currentBillType = "";
+let toastTimer = null;
+let notificationsRead = false;
+
+// Quick services registry for global search
+const QUICK_SERVICES = [
+  { label: "Send Money / Transfer", keywords: "send transfer pay money", action: () => navigateTo("send") },
+  { label: "Add Money / Deposit", keywords: "add deposit topup money", action: () => openDepositModal() },
+  { label: "Withdraw Cash", keywords: "withdraw cashout payout", action: () => openWithdrawModal() },
+  { label: "Check Balance", keywords: "balance statement", action: () => openBalanceModal() },
+  { label: "Mobile Recharge", keywords: "recharge mobile prepaid", action: () => openBillModal("Mobile Recharge") },
+  { label: "Electricity Bill", keywords: "electricity power bill", action: () => openBillModal("Electricity Bill") },
+  { label: "Water Bill", keywords: "water bill", action: () => openBillModal("Water Bill") },
+  { label: "DTH Recharge", keywords: "dth tv cable", action: () => openBillModal("DTH Recharge") },
+  { label: "Broadband Bill", keywords: "broadband wifi internet", action: () => openBillModal("Broadband Bill") },
+  { label: "Credit Card Bill", keywords: "credit card bill", action: () => openBillModal("Credit Card Bill") },
+  { label: "Passbook & History", keywords: "passbook transactions history", action: () => navigateTo("passbook") },
+  { label: "Rewards Hub & Coins", keywords: "rewards coins cashback redeem", action: () => navigateTo("rewards") },
+  { label: "My Payment QR", keywords: "qr upi code scan", action: () => navigateTo("qr") },
+  { label: "Account & Profile", keywords: "profile account security", action: () => navigateTo("profile") },
+  { label: "Settings", keywords: "settings preferences", action: () => navigateTo("settings") }
+];
 
 // Initialize Dashboard
 document.addEventListener("DOMContentLoaded", () => {
@@ -17,29 +46,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
   try {
     currentUser = JSON.parse(saved);
+    const hideToggle = document.getElementById("setting-hide-balance");
+    if (hideToggle) hideToggle.checked = isBalanceHidden;
+
     updateUI();
     loadUserData();
     loadAllAccounts();
   } catch (e) {
     window.location.href = "login.html";
   }
+
+  // Close dropdowns/popovers when clicking outside
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".popover-anchor")) {
+      closeAllPopovers();
+    }
+    if (!e.target.closest(".header-search-wrap")) {
+      const dd = document.getElementById("search-results-dropdown");
+      if (dd) dd.classList.add("hidden");
+    }
+  });
+
+  // Close modals when clicking backdrop
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        backdrop.classList.remove("active");
+      }
+    });
+  });
 });
 
 // ==========================================
-// NAVIGATION (Tab Switching)
+// NAVIGATION
 // ==========================================
 function navigateTo(tabName) {
-  // Update view visibility
   document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
   const target = document.getElementById(`view-${tabName}`);
   if (target) target.classList.add("active");
 
-  // Update desktop navbar
-  document.querySelectorAll(".nav-tab").forEach(tab => {
-    tab.classList.toggle("active", tab.dataset.tab === tabName);
+  document.querySelectorAll(".side-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
 
-  // Update mobile bottom nav
   document.querySelectorAll(".mob-tab").forEach(tab => {
     tab.classList.toggle("active", tab.dataset.tab === tabName);
   });
@@ -58,30 +107,33 @@ function navigateTo(tabName) {
 // ==========================================
 // DATA FETCHING FROM JAVA BACKEND
 // ==========================================
-
-// Fetch real-time account data, balance, coins & transaction history from Java
 async function loadUserData(showFeedback = false) {
   if (!currentUser) return;
   try {
-    const res = await fetch(`${API_BASE}/account?accNo=${currentUser.accountNumber}`);
+    const res = await fetch(`${API_BASE}/account?accNo=${encodeURIComponent(currentUser.accountNumber)}`);
     if (res.ok) {
       const data = await res.json();
-      currentUser = data; // Pure data from Java Backend
+      currentUser = data;
       localStorage.setItem("smartpay_logged_user", JSON.stringify(data));
-      if (showFeedback) showToast("Passbook updated from server", "success");
+      setLiveIndicator(true);
+      if (showFeedback) showToast("Synced with SmartPay server", "success");
+    } else {
+      setLiveIndicator(false);
     }
   } catch (err) {
     console.error("Could not fetch account data from server:", err);
+    setLiveIndicator(false);
+    if (showFeedback) showToast("Server unreachable right now", "error");
   }
   updateUI();
 }
 
-// Fetch registered accounts for beneficiary transfer dropdown from Java
 async function loadAllAccounts() {
   try {
     const res = await fetch(`${API_BASE}/accounts`);
     if (res.ok) {
       allAccounts = await res.json();
+      setLiveIndicator(true);
     }
   } catch (err) {
     console.error("Could not fetch accounts list from server:", err);
@@ -99,49 +151,156 @@ function populateBeneficiaries() {
     sel.innerHTML = `<option value="">No other accounts found</option>`;
   } else {
     others.forEach(a => {
-      sel.innerHTML += `<option value="${a.accountNumber}">${a.accountNumber} - ${a.customerName} (${a.accountType})</option>`;
+      const opt = document.createElement("option");
+      opt.value = a.accountNumber;
+      opt.textContent = `${a.accountNumber} - ${a.customerName} (${a.accountType})`;
+      sel.appendChild(opt);
     });
   }
 }
 
+function setLiveIndicator(isOnline) {
+  const dot = document.getElementById("live-dot");
+  const txt = document.getElementById("live-status-text");
+  if (dot) dot.style.background = isOnline ? "#22c55e" : "#f59e0b";
+  if (txt) txt.textContent = isOnline ? "Live" : "Offline";
+}
+
+async function checkServerStatus() {
+  await loadUserData(true);
+}
+
 // ==========================================
-// UI RENDERING (Pure Presentation)
+// UI RENDERING & BALANCE VISIBILITY
 // ==========================================
+function toggleBalanceVisibility() {
+  setBalanceHidden(!isBalanceHidden);
+}
+
+function setBalanceHidden(hidden) {
+  isBalanceHidden = Boolean(hidden);
+  localStorage.setItem("smartpay_hide_balance", String(isBalanceHidden));
+  const toggle = document.getElementById("setting-hide-balance");
+  if (toggle) toggle.checked = isBalanceHidden;
+  updateUI();
+}
+
 function updateUI() {
   if (!currentUser) return;
 
   const coins = currentUser.coins !== undefined ? currentUser.coins : 0;
   const balance = Number(currentUser.balance || 0);
-  const cleanName = (currentUser.customerName || "user").toLowerCase().replace(/[^a-z0-9]/g, '');
+  const formattedBal = `₹${balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const cleanName = (currentUser.customerName || "user").toLowerCase().replace(/[^a-z0-9]/g, "");
   const upiId = `${cleanName}@smartpay`;
+  const initials = getInitials(currentUser.customerName);
 
-  // Top Navbar
-  document.getElementById("nav-coins-count").textContent = coins;
-  document.getElementById("nav-avatar").textContent = getInitials(currentUser.customerName);
-  document.getElementById("nav-user-name").textContent = currentUser.customerName;
-  document.getElementById("nav-user-acc").textContent = currentUser.accountNumber;
+  // Header
+  setText("nav-coins-count", coins);
+  setText("nav-avatar", initials);
+  setText("prof-avatar", initials);
+  setText("nav-user-name", currentUser.customerName);
+  setText("nav-user-acc", currentUser.accountNumber);
+  setText("pop-upi-id", upiId);
 
-  // Dashboard Overview
-  document.getElementById("dash-acc-type").textContent = `${currentUser.accountType} Account`;
-  document.getElementById("dash-balance").textContent = `₹${balance.toLocaleString("en-IN", {minimumFractionDigits: 2})}`;
-  document.getElementById("dash-upi-id").textContent = upiId;
-  document.getElementById("dash-coins").textContent = `${coins} Coins`;
-  document.getElementById("dash-cashback-val").textContent = `₹${(coins / 10).toFixed(2)}`;
-  document.getElementById("dash-acc-no").textContent = currentUser.accountNumber;
-  document.getElementById("dash-holder-name").textContent = currentUser.customerName;
+  // Dashboard Balance Hero
+  const balEl = document.getElementById("dash-balance");
+  if (balEl) {
+    balEl.textContent = isBalanceHidden ? "₹ ••••••" : formattedBal;
+  }
+  const eyeOpen = document.getElementById("eye-icon-open");
+  const eyeClosed = document.getElementById("eye-icon-closed");
+  if (eyeOpen && eyeClosed) {
+    eyeOpen.classList.toggle("hidden", isBalanceHidden);
+    eyeClosed.classList.toggle("hidden", !isBalanceHidden);
+  }
 
-  // Popup Balance Modal
-  document.getElementById("popup-balance-amount").textContent = `₹${balance.toLocaleString("en-IN", {minimumFractionDigits: 2})}`;
-  document.getElementById("popup-acc-details").textContent = `${currentUser.accountNumber} • ${currentUser.accountType} Account`;
+  // Profile & Settings
+  setText("dash-acc-type", `${currentUser.accountType} Account`);
+  setText("dash-upi-id", upiId);
+  setText("dash-acc-no", currentUser.accountNumber);
+  setText("dash-holder-name", currentUser.customerName);
+  setText("settings-acc-label", `${currentUser.customerName} (${currentUser.accountNumber})`);
 
-  // Recent transactions list
+  // Balance Modal
+  setText("popup-balance-amount", formattedBal);
+  setText("popup-acc-details", `${currentUser.accountNumber} • ${currentUser.accountType} Account`);
+
+  // Recent Transactions, Notifications, Rewards
   renderRecentDashboardTxns();
+  renderNotifications();
+  if (document.getElementById("view-passbook")?.classList.contains("active")) {
+    renderPassbook();
+  }
+  if (document.getElementById("view-rewards")?.classList.contains("active")) {
+    updateRewardsPage();
+  }
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
 }
 
 function getInitials(name) {
   if (!name) return "SP";
   const parts = name.trim().split(/\s+/);
   return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase();
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isCreditTransaction(type) {
+  const t = (type || "").toUpperCase();
+  return t.includes("DEPOSIT") || t.includes("TRANSFER_IN") || t.includes("OPENING") || t.includes("REWARD") || t.includes("INTEREST") || t.includes("CASHBACK");
+}
+
+function formatTransactionDisplay(t) {
+  const type = (t.type || "").toUpperCase();
+  const desc = t.description || "";
+  if (type === "TRANSFER_OUT") {
+    const match = desc.match(/Transferred to\s+([^\(]+)\(([^)]+)\)/i);
+    return {
+      title: match ? `Sent to ${match[2].trim()}` : "Money Sent",
+      iconClass: "sent",
+      svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`
+    };
+  }
+  if (type === "TRANSFER_IN") {
+    const match = desc.match(/Received from\s+([^\(]+)\(([^)]+)\)/i);
+    return {
+      title: match ? `From ${match[2].trim()}` : "Money Received",
+      iconClass: "received",
+      svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7H4"/><path d="M13 3l4 4-4 4"/><path d="M7 17h13"/><path d="M11 21l-4-4 4-4"/></svg>`
+    };
+  }
+  if (type.includes("DEPOSIT") || type.includes("OPENING")) {
+    return {
+      title: type.includes("OPENING") ? "Opening Balance" : "Money Added",
+      iconClass: "added",
+      svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`
+    };
+  }
+  if (type.includes("WITHDRAW")) {
+    return {
+      title: "Cash / Bill Payout",
+      iconClass: "withdraw",
+      svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><path d="M17 14l-5-5-5 5"/><path d="M4 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg>`
+    };
+  }
+  return {
+    title: type.replace(/_/g, " ") || "Transaction",
+    iconClass: isCreditTransaction(type) ? "added" : "sent",
+    svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/></svg>`
+  };
 }
 
 function renderRecentDashboardTxns() {
@@ -151,26 +310,25 @@ function renderRecentDashboardTxns() {
 
   const txns = (currentUser && currentUser.transactions) ? currentUser.transactions.slice(0, 4) : [];
   if (txns.length === 0) {
-    container.innerHTML = "<p style='color:#64748b;font-size:0.85rem;padding:0.75rem 0;'>No transactions logged yet.</p>";
+    container.innerHTML = "<p style='color:#64748b;font-size:0.86rem;padding:0.75rem 0;'>No transactions logged yet.</p>";
     return;
   }
 
   txns.forEach(t => {
-    const isCredit = t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING") || t.type.includes("REWARD");
+    const isCredit = isCreditTransaction(t.type);
+    const meta = formatTransactionDisplay(t);
     const item = document.createElement("div");
-    item.className = "tx-item";
+    item.className = "tx-row";
     item.innerHTML = `
-      <div class="tx-item-left">
-        <div class="tx-circle ${isCredit ? 'credit' : 'debit'}">
-          ${isCredit ? '↓' : '↑'}
-        </div>
-        <div>
-          <div class="tx-title">${t.type.replace('_', ' ')}</div>
-          <div class="tx-subtitle">${t.timestamp} &bull; ${t.description}</div>
+      <div class="tx-row-left">
+        <div class="tx-icon-circle ${meta.iconClass}">${meta.svg}</div>
+        <div style="min-width:0;">
+          <div class="tx-row-title">${escapeHtml(meta.title)}</div>
+          <div class="tx-row-sub">${escapeHtml(t.timestamp)}</div>
         </div>
       </div>
-      <div class="tx-amount ${isCredit ? 'credit' : 'debit'}">
-        ${isCredit ? '+' : '-'}₹${Number(t.amount).toLocaleString("en-IN", {minimumFractionDigits: 2})}
+      <div class="tx-row-amount ${isCredit ? "credit" : "debit"}">
+        ${isCredit ? "+" : "-"} ₹${Number(t.amount).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
       </div>
     `;
     container.appendChild(item);
@@ -196,9 +354,9 @@ function renderPassbook() {
   let filtered = txns;
 
   if (currentPassbookFilter === "CREDIT") {
-    filtered = txns.filter(t => t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING") || t.type.includes("REWARD"));
+    filtered = txns.filter(t => isCreditTransaction(t.type));
   } else if (currentPassbookFilter === "DEBIT") {
-    filtered = txns.filter(t => t.type.includes("WITHDRAW") || t.type.includes("OUT") || t.type.includes("TRANSFER"));
+    filtered = txns.filter(t => !isCreditTransaction(t.type));
   }
 
   if (filtered.length === 0) {
@@ -207,25 +365,140 @@ function renderPassbook() {
   }
 
   filtered.forEach(t => {
-    const isCredit = t.type.includes("DEPOSIT") || t.type.includes("IN") || t.type.includes("OPENING") || t.type.includes("REWARD");
+    const isCredit = isCreditTransaction(t.type);
+    const meta = formatTransactionDisplay(t);
     const item = document.createElement("div");
-    item.className = "tx-item";
+    item.className = "tx-row";
+    item.style.padding = "10px 4px";
+    item.style.borderBottom = "1px solid #f1f5f9";
     item.innerHTML = `
-      <div class="tx-item-left">
-        <div class="tx-circle ${isCredit ? 'credit' : 'debit'}">
-          ${isCredit ? '↓' : '↑'}
-        </div>
-        <div>
-          <div class="tx-title">${t.type.replace('_', ' ')}</div>
-          <div class="tx-subtitle">${t.timestamp} &bull; Ref: ${t.id || 'N/A'} &bull; ${t.description}</div>
+      <div class="tx-row-left">
+        <div class="tx-icon-circle ${meta.iconClass}">${meta.svg}</div>
+        <div style="min-width:0;">
+          <div class="tx-row-title">${escapeHtml(meta.title)}</div>
+          <div class="tx-row-sub">${escapeHtml(t.timestamp)} &bull; Ref: ${escapeHtml(t.id || "N/A")} &bull; ${escapeHtml(t.description)}</div>
         </div>
       </div>
-      <div class="tx-amount ${isCredit ? 'credit' : 'debit'}">
-        ${isCredit ? '+' : '-'}₹${Number(t.amount).toLocaleString("en-IN", {minimumFractionDigits: 2})}
+      <div class="tx-row-amount ${isCredit ? "credit" : "debit"}">
+        ${isCredit ? "+" : "-"} ₹${Number(t.amount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
       </div>
     `;
     container.appendChild(item);
   });
+}
+
+// ==========================================
+// HEADER SEARCH, NOTIFICATIONS & PROFILE MENU
+// ==========================================
+function handleGlobalSearch(query) {
+  const dropdown = document.getElementById("search-results-dropdown");
+  if (!dropdown) return;
+
+  const q = (query || "").trim().toLowerCase();
+  if (!q) {
+    dropdown.classList.add("hidden");
+    return;
+  }
+
+  const matchedServices = QUICK_SERVICES.filter(s =>
+    s.label.toLowerCase().includes(q) || s.keywords.toLowerCase().includes(q)
+  ).slice(0, 4);
+
+  const txns = (currentUser && currentUser.transactions) ? currentUser.transactions : [];
+  const matchedTxns = txns.filter(t =>
+    (t.description || "").toLowerCase().includes(q) ||
+    (t.type || "").toLowerCase().includes(q) ||
+    String(t.amount).includes(q)
+  ).slice(0, 3);
+
+  dropdown.innerHTML = "";
+  if (matchedServices.length === 0 && matchedTxns.length === 0) {
+    dropdown.innerHTML = `<div style="padding:10px 12px;font-size:0.82rem;color:#64748b;">No matching services or transactions</div>`;
+    dropdown.classList.remove("hidden");
+    return;
+  }
+
+  matchedServices.forEach(s => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "search-result-item";
+    btn.innerHTML = `<span>⚡ ${escapeHtml(s.label)}</span><small style="color:#7c3aed;font-weight:700;">Open</small>`;
+    btn.onclick = () => {
+      dropdown.classList.add("hidden");
+      document.getElementById("global-search").value = "";
+      s.action();
+    };
+    dropdown.appendChild(btn);
+  });
+
+  matchedTxns.forEach(t => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "search-result-item";
+    const isCredit = isCreditTransaction(t.type);
+    btn.innerHTML = `<span>${escapeHtml(formatTransactionDisplay(t).title)}</span><strong style="color:${isCredit ? "#16a34a" : "#ef4444"}">${isCredit ? "+" : "-"}₹${Number(t.amount).toLocaleString("en-IN")}</strong>`;
+    btn.onclick = () => {
+      dropdown.classList.add("hidden");
+      navigateTo("passbook");
+    };
+    dropdown.appendChild(btn);
+  });
+
+  dropdown.classList.remove("hidden");
+}
+
+function toggleNotifications(e) {
+  e.stopPropagation();
+  const pop = document.getElementById("notifications-popover");
+  const prof = document.getElementById("profile-popover");
+  if (prof) prof.classList.add("hidden");
+  if (pop) pop.classList.toggle("hidden");
+}
+
+function markNotificationsRead() {
+  notificationsRead = true;
+  const dot = document.getElementById("notif-dot");
+  if (dot) dot.classList.add("hidden");
+  closeAllPopovers();
+}
+
+function renderNotifications() {
+  const list = document.getElementById("notifications-list");
+  const dot = document.getElementById("notif-dot");
+  if (!list || !currentUser) return;
+
+  const txns = currentUser.transactions ? currentUser.transactions.slice(0, 3) : [];
+  if (dot) dot.classList.toggle("hidden", notificationsRead || txns.length === 0);
+
+  let html = `
+    <div class="notif-item">
+      <strong>🪙 ${currentUser.coins || 0} Reward Coins Available</strong>
+      <small>Worth ₹${((currentUser.coins || 0) / 10).toFixed(2)} cashback in Rewards Hub</small>
+    </div>
+  `;
+  txns.forEach(t => {
+    const isCredit = isCreditTransaction(t.type);
+    html += `
+      <div class="notif-item">
+        <strong>${escapeHtml(formatTransactionDisplay(t).title)} (${isCredit ? "+" : "-"}₹${Number(t.amount).toLocaleString("en-IN")})</strong>
+        <small>${escapeHtml(t.timestamp)}</small>
+      </div>
+    `;
+  });
+  list.innerHTML = html;
+}
+
+function toggleProfileMenu(e) {
+  e.stopPropagation();
+  const pop = document.getElementById("profile-popover");
+  const notif = document.getElementById("notifications-popover");
+  if (notif) notif.classList.add("hidden");
+  if (pop) pop.classList.toggle("hidden");
+}
+
+function closeAllPopovers() {
+  document.getElementById("notifications-popover")?.classList.add("hidden");
+  document.getElementById("profile-popover")?.classList.add("hidden");
 }
 
 // ==========================================
@@ -236,11 +509,10 @@ function updateRewardsPage() {
   const coins = currentUser.coins !== undefined ? currentUser.coins : 0;
   const cash = (coins / 10).toFixed(2);
 
-  document.getElementById("rewards-hub-coins").textContent = `${coins} Coins`;
-  document.getElementById("rewards-hub-cash").textContent = `Equivalent to ₹${cash} Real Cash Balance`;
+  setText("rewards-hub-coins", `${coins} Coins`);
+  setText("rewards-hub-cash", `Equivalent to ₹${cash} Real Cash Balance`);
 }
 
-// Delegate Coin Redemption to Java Backend
 async function redeemCoinsOption(coinsToRedeem) {
   if (!currentUser) return;
 
@@ -252,8 +524,8 @@ async function redeemCoinsOption(coinsToRedeem) {
     });
     const data = await res.json();
     if (data.success) {
-      showToast(`Redeemed ${coinsToRedeem} coins! +₹${data.cashCredited.toFixed(2)} added to balance (${data.coinsRemaining} coins remaining) 🪙`, "success");
-      loadUserData();
+      showToast(`Redeemed ${coinsToRedeem} coins! +₹${Number(data.cashCredited).toFixed(2)} added 🪙`, "success");
+      await loadUserData();
       updateRewardsPage();
     } else {
       showToast(data.message || "Redemption failed", "error");
@@ -279,25 +551,42 @@ function redeemAllCoins() {
 // ==========================================
 function updateQrPage() {
   if (!currentUser) return;
-  const cleanName = (currentUser.customerName || "user").toLowerCase().replace(/[^a-z0-9]/g, '');
+  const cleanName = (currentUser.customerName || "user").toLowerCase().replace(/[^a-z0-9]/g, "");
   const upiId = `${cleanName}@smartpay`;
 
-  document.getElementById("qr-holder-name").textContent = currentUser.customerName;
-  document.getElementById("qr-upi-val").textContent = upiId;
-  document.getElementById("qr-acc-details").textContent = `${currentUser.accountNumber} • ${currentUser.accountType} Account`;
+  setText("qr-holder-name", currentUser.customerName);
+  setText("qr-upi-val", upiId);
+  setText("qr-acc-details", `${currentUser.accountNumber} • ${currentUser.accountType} Account`);
 }
 
 function copyUpiId() {
-  const upi = document.getElementById("dash-upi-id").textContent;
-  navigator.clipboard.writeText(upi);
-  showToast("UPI ID copied to clipboard!", "success");
+  const upi = document.getElementById("dash-upi-id")?.textContent || "";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(upi)
+      .then(() => showToast("UPI ID copied to clipboard!", "success"))
+      .catch(() => fallbackCopy(upi));
+  } else {
+    fallbackCopy(upi);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("UPI ID copied to clipboard!", "success");
+  } catch (e) {
+    showToast("Could not copy UPI ID", "error");
+  }
+  document.body.removeChild(ta);
 }
 
 // ==========================================
-// TRANSACTIONS: DELEGATED 100% TO JAVA BACKEND
+// TRANSACTIONS (JAVA BACKEND)
 // ==========================================
-
-// Transfer: Java validates accounts, checks balance, throws InsufficientFundsException, awards coins, logs audit
 async function executeTransfer(e) {
   e.preventDefault();
   if (!currentUser) return;
@@ -313,38 +602,40 @@ async function executeTransfer(e) {
   }
 
   btn.disabled = true;
-  btn.textContent = "Processing with Java Server...";
+  btn.textContent = "Processing...";
 
   try {
     const res = await fetch(`${API_BASE}/transfer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fromAccount: currentUser.accountNumber, toAccount: toAcc, amount: amount })
+      body: JSON.stringify({ fromAccount: currentUser.accountNumber, toAccount: toAcc, amount: amount, note: note })
     });
     const data = await res.json();
     if (data.success) {
       showToast(data.message || `Payment of ₹${amount} sent! Coins earned 🪙`, "success");
       document.getElementById("transfer-amount").value = "";
       document.getElementById("transfer-note").value = "";
-      await loadUserData(); // Refresh real data from Java
+      await loadUserData();
       navigateTo("dashboard");
     } else {
       showToast(data.message || "Transfer rejected by bank server", "error");
     }
   } catch (err) {
-    showToast("Failed to connect to bank server. Please check connection.", "error");
+    showToast("Failed to connect to bank server.", "error");
   } finally {
     btn.disabled = false;
     btn.textContent = "Confirm & Pay Securely";
   }
 }
 
-// Deposit: Java validates and adds amount to account
 async function executeDeposit(e) {
   e.preventDefault();
   if (!currentUser) return;
-  const amount = parseFloat(document.getElementById("deposit-amount").value);
+  const input = document.getElementById("deposit-amount");
+  const amount = parseFloat(input.value);
+  const btn = document.getElementById("btn-deposit-submit");
 
+  btn.disabled = true;
   try {
     const res = await fetch(`${API_BASE}/deposit`, {
       method: "POST",
@@ -354,22 +645,27 @@ async function executeDeposit(e) {
     const data = await res.json();
     if (data.success) {
       showToast(data.message || `Added ₹${amount} to your balance`, "success");
+      input.value = "";
       closeModal("modal-deposit");
-      loadUserData();
+      await loadUserData();
     } else {
       showToast(data.message || "Deposit failed", "error");
     }
   } catch (err) {
     showToast("Could not communicate with bank server.", "error");
+  } finally {
+    btn.disabled = false;
   }
 }
 
-// Withdraw: Java checks balance/overdraft, throws exceptions if invalid
 async function executeWithdraw(e) {
   e.preventDefault();
   if (!currentUser) return;
-  const amount = parseFloat(document.getElementById("withdraw-amount").value);
+  const input = document.getElementById("withdraw-amount");
+  const amount = parseFloat(input.value);
+  const btn = document.getElementById("btn-withdraw-submit");
 
+  btn.disabled = true;
   try {
     const res = await fetch(`${API_BASE}/withdraw`, {
       method: "POST",
@@ -379,45 +675,90 @@ async function executeWithdraw(e) {
     const data = await res.json();
     if (data.success) {
       showToast(data.message || `Withdrawn ₹${amount} successfully`, "success");
+      input.value = "";
       closeModal("modal-withdraw");
-      loadUserData();
+      await loadUserData();
     } else {
       showToast(data.message || "Withdrawal failed", "error");
     }
   } catch (err) {
     showToast("Could not communicate with bank server.", "error");
+  } finally {
+    btn.disabled = false;
   }
 }
 
-// Modal Helpers
+async function executeBillPayment(e) {
+  e.preventDefault();
+  if (!currentUser) return;
+  const refInput = document.getElementById("bill-ref-input");
+  const amtInput = document.getElementById("bill-amount-input");
+  const amount = parseFloat(amtInput.value);
+  const btn = document.getElementById("btn-bill-submit");
+
+  btn.disabled = true;
+  btn.textContent = "Paying Bill...";
+
+  try {
+    const res = await fetch(`${API_BASE}/withdraw`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountNumber: currentUser.accountNumber, amount: amount })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`${currentBillType} of ₹${amount} paid (${refInput.value.trim()})!`, "success");
+      refInput.value = "";
+      amtInput.value = "";
+      closeModal("modal-bill");
+      await loadUserData();
+    } else {
+      showToast(data.message || "Bill payment failed", "error");
+    }
+  } catch (err) {
+    showToast("Could not communicate with bank server.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Pay Bill Instantly";
+  }
+}
+
+// ==========================================
+// MODAL HELPERS & SESSION
+// ==========================================
 function openDepositModal() {
-  document.getElementById("modal-deposit").classList.add("active");
+  document.getElementById("modal-deposit")?.classList.add("active");
 }
 
 function openWithdrawModal() {
-  document.getElementById("modal-withdraw").classList.add("active");
+  document.getElementById("modal-withdraw")?.classList.add("active");
 }
 
 function openBalanceModal() {
   updateUI();
-  const modal = document.getElementById("modal-balance");
-  if (modal) modal.classList.add("active");
+  document.getElementById("modal-balance")?.classList.add("active");
+}
+
+function openMoreServicesModal() {
+  document.getElementById("modal-more")?.classList.add("active");
 }
 
 function openBillModal(biller) {
-  navigateTo("send");
-  setTimeout(() => {
-    const note = document.getElementById("transfer-note");
-    if (note) note.value = `${biller} Payment`;
-    const amt = document.getElementById("transfer-amount");
-    if (amt) amt.focus();
-    showToast(`Ready to pay for ${biller}`, "info");
-  }, 200);
+  currentBillType = biller;
+  setText("bill-modal-title", biller);
+  const refLabel = document.getElementById("bill-ref-label");
+  if (refLabel) {
+    refLabel.textContent = biller.includes("Mobile")
+      ? "Mobile Number"
+      : biller.includes("DTH")
+        ? "Subscriber / Smart Card ID"
+        : "Consumer / Account Number";
+  }
+  document.getElementById("modal-bill")?.classList.add("active");
 }
 
 function closeModal(id) {
-  const el = document.getElementById(id);
-  if (el) el.classList.remove("active");
+  document.getElementById(id)?.classList.remove("active");
 }
 
 function userLogout() {
@@ -427,8 +768,12 @@ function userLogout() {
 
 function showToast(msg, type = "success") {
   const t = document.getElementById("toast");
+  if (!t) return;
+  if (toastTimer) clearTimeout(toastTimer);
   t.textContent = msg;
   t.className = `toast ${type}`;
   t.style.display = "block";
-  setTimeout(() => { t.style.display = "none"; }, 3500);
+  toastTimer = setTimeout(() => {
+    t.style.display = "none";
+  }, 3500);
 }
