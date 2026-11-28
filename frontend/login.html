@@ -270,7 +270,7 @@
     }
     .demo-chips {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
     }
     .chip {
@@ -410,13 +410,6 @@
                 <span class="chip-acc">SB-1001 • PIN: 1234</span>
               </div>
             </button>
-            <button type="button" class="chip" onclick="quickFill('CA-2001','5678')">
-              <span class="chip-avatar">PV</span>
-              <div>
-                <span class="chip-name">Priya Verma</span>
-                <span class="chip-acc">CA-2001 • PIN: 5678</span>
-              </div>
-            </button>
           </div>
         </div>
       </form>
@@ -496,6 +489,20 @@
       switchTab("login");
     }
 
+    function getSavedAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem("smartpay_saved_accounts") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAccountLocally(account) {
+      const saved = getSavedAccounts();
+      saved[account.accountNumber] = account;
+      localStorage.setItem("smartpay_saved_accounts", JSON.stringify(saved));
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
       const accNo = document.getElementById("auth-accno").value.trim();
@@ -511,7 +518,21 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ accountNumber: accNo, pin: pin })
         });
-        const data = await res.json();
+        let data = await res.json();
+
+        // If server restarted and lost ephemeral file data, restore saved user account
+        if (!data.success && data.message && data.message.toLowerCase().includes("not found")) {
+          const saved = getSavedAccounts()[accNo];
+          if (saved && saved.pin === pin) {
+            const restoreRes = await fetch(`${API_BASE}/register`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(saved)
+            });
+            data = await restoreRes.json();
+          }
+        }
+
         if (data.success) {
           sessionStorage.setItem("smartpay_logged_user", JSON.stringify(data));
           showToast(`Welcome back, ${data.customerName}!`, "success");
@@ -541,19 +562,21 @@
       btn.textContent = "Creating Account...";
 
       try {
+        const payload = {
+          customerName: name,
+          accountType: type,
+          accountNumber: accNo,
+          initialBalance: balance,
+          pin: pin
+        };
         const res = await fetch(`${API_BASE}/register`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customerName: name,
-            accountType: type,
-            accountNumber: accNo,
-            initialBalance: balance,
-            pin: pin
-          })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (data.success) {
+          saveAccountLocally(payload);
           sessionStorage.setItem("smartpay_logged_user", JSON.stringify(data));
           showToast(`Account created! Welcome, ${name}!`, "success");
           setTimeout(() => { window.location.href = "index.html"; }, 600);

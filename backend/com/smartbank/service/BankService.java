@@ -28,14 +28,15 @@ public class BankService {
         // Register default audit logger listener (Concept 2.7: Event Handling)
         registerListener(new AuditLoggerThread());
 
-        // Try to load accounts from file or load sample data
+        // Initialize default accounts in memory
+        initSampleData();
+
+        // Overlay any persisted accounts/balances from file
         Map<String, Account> loaded = BankFileManager.loadAccountsFromFile();
         if (!loaded.isEmpty()) {
             this.accounts.putAll(loaded);
-        } else {
-            initSampleData();
-            BankFileManager.saveAccountsToFile(accounts);
         }
+        BankFileManager.saveAccountsToFile(accounts);
 
         // Start background interest thread (Concept 2.4: Threading)
         this.interestThread = new InterestCalculatorThread(this.accounts);
@@ -43,15 +44,15 @@ public class BankService {
         this.interestThread.start();
     }
 
-    // Concept 2.6: Collections - Sample Data creation
+    // Concept 2.6: Collections - Sample Data creation (2 default accounts; users can create more)
     private void initSampleData() {
         // Sample Savings Account (Default PIN: 1234)
         SavingsAccount sa = new SavingsAccount("SB-1001", "Rahul Sharma", "1234", 25000.00);
         sa.addTransaction(new Transaction("TXN10001", "DEPOSIT", 25000.00, "2026-11-20 10:15:00", "Initial Account Opening Balance"));
         accounts.put(sa.getAccountNumber(), sa);
 
-        // Sample Current Account (Default PIN: 5678)
-        CurrentAccount ca = new CurrentAccount("CA-2001", "Priya Verma", "5678", 65000.00);
+        // Sample Current Account (Default PIN: 2708)
+        CurrentAccount ca = new CurrentAccount("SB-1005", "Sheru Bhai", "2708", 65000.00);
         ca.addTransaction(new Transaction("TXN10002", "DEPOSIT", 65000.00, "2026-11-21 11:30:00", "Initial Business Current Balance"));
         accounts.put(ca.getAccountNumber(), ca);
     }

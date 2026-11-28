@@ -114,6 +114,13 @@ async function loadUserData(showFeedback = false) {
       const data = await res.json();
       currentUser = data;
       sessionStorage.setItem("smartpay_logged_user", JSON.stringify(data));
+      try {
+        const savedAccounts = JSON.parse(localStorage.getItem("smartpay_saved_accounts") || "{}");
+        if (savedAccounts[data.accountNumber]) {
+          savedAccounts[data.accountNumber].initialBalance = data.balance;
+          localStorage.setItem("smartpay_saved_accounts", JSON.stringify(savedAccounts));
+        }
+      } catch (e) {}
       setLiveIndicator(true);
       if (showFeedback) showToast("Synced with SmartPay server", "success");
     } else {

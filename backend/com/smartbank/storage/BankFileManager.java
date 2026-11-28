@@ -18,7 +18,7 @@ public class BankFileManager {
     private static final String DATA_FILE = "bank_data.txt";
 
     // Concept 2.5: File Handling (Save accounts and balances to text file)
-    public static void saveAccountsToFile(Map<String, Account> accounts) {
+    public static synchronized void saveAccountsToFile(Map<String, Account> accounts) {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(DATA_FILE))) {
             for (Account acc : accounts.values()) {
                 // Format: ACC_TYPE,accNo,name,pin,balance,extraParam
