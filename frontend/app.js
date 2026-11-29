@@ -106,28 +106,86 @@ function navigateTo(tabName) {
 // ==========================================
 // DATA FETCHING FROM JAVA BACKEND
 // ==========================================
-async function loadUserData(showFeedback = false) {
+function getLocalAccountState(accNo) {
+  try {
+    const raw = localStorage.getItem(`smartpay_state_${accNo}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveLocalAccountState(user) {
+  if (!user || !user.accountNumber) return;
+  try {
+    localStorage.setItem(`smartpay_state_${user.accountNumber}`, JSON.stringify({
+      balance: Number(user.balance),
+      coins: user.coins !== undefined ? Number(user.coins) : 0,
+      transactions: Array.isArray(user.transactions) ? user.transactions : [],
+      updatedAt: Date.now()
+    }));
+    const savedAccounts = JSON.parse(localStorage.getItem("smartpay_saved_accounts") || "{}");
+    if (savedAccounts[user.accountNumber]) {
+      savedAccounts[user.accountNumber].initialBalance = Number(user.balance);
+      localStorage.setItem("smartpay_saved_accounts", JSON.stringify(savedAccounts));
+    }
+  } catch (e) {}
+}
+
+async function syncBalanceDiffToServer(accNo, targetBalance, serverBalance) {
+  const diff = Number((targetBalance - serverBalance).toFixed(2));
+  if (Math.abs(diff) < 0.01) return;
+  try {
+    const endpoint = diff > 0 ? "deposit" : "withdraw";
+    await fetch(`${API_BASE}/${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountNumber: accNo, amount: Math.abs(diff) })
+    });
+  } catch (e) {}
+}
+
+async function loadUserData(showFeedback = false, forceSaveLocal = false) {
   if (!currentUser) return;
+  const localState = getLocalAccountState(currentUser.accountNumber);
   try {
     const res = await fetch(`${API_BASE}/account?accNo=${encodeURIComponent(currentUser.accountNumber)}&_t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
+      const serverTxCount = Array.isArray(data.transactions) ? data.transactions.length : 0;
+      const localTxCount = localState && Array.isArray(localState.transactions) ? localState.transactions.length : 0;
+
+      // If server restarted and reset to default (<= 1 opening txn) while localStorage has saved updates, restore them
+      if (!forceSaveLocal && localState && serverTxCount <= 1 && (localTxCount > 1 || Math.abs(localState.balance - Number(data.balance)) >= 0.01)) {
+        await syncBalanceDiffToServer(currentUser.accountNumber, localState.balance, Number(data.balance));
+        data.balance = localState.balance;
+        if (localState.coins !== undefined) data.coins = localState.coins;
+        if (localTxCount > 0) data.transactions = localState.transactions;
+      } else {
+        saveLocalAccountState(data);
+      }
+
       currentUser = data;
       sessionStorage.setItem("smartpay_logged_user", JSON.stringify(data));
-      try {
-        const savedAccounts = JSON.parse(localStorage.getItem("smartpay_saved_accounts") || "{}");
-        if (savedAccounts[data.accountNumber]) {
-          savedAccounts[data.accountNumber].initialBalance = data.balance;
-          localStorage.setItem("smartpay_saved_accounts", JSON.stringify(savedAccounts));
-        }
-      } catch (e) {}
       setLiveIndicator(true);
       if (showFeedback) showToast("Synced with SmartPay server", "success");
     } else {
+      if (localState) {
+        currentUser.balance = localState.balance;
+        if (localState.coins !== undefined) currentUser.coins = localState.coins;
+        if (Array.isArray(localState.transactions)) currentUser.transactions = localState.transactions;
+        sessionStorage.setItem("smartpay_logged_user", JSON.stringify(currentUser));
+      }
       setLiveIndicator(false);
     }
   } catch (err) {
     console.error("Could not fetch account data from server:", err);
+    if (localState) {
+      currentUser.balance = localState.balance;
+      if (localState.coins !== undefined) currentUser.coins = localState.coins;
+      if (Array.isArray(localState.transactions)) currentUser.transactions = localState.transactions;
+      sessionStorage.setItem("smartpay_logged_user", JSON.stringify(currentUser));
+    }
     setLiveIndicator(false);
     if (showFeedback) showToast("Server unreachable right now", "error");
   }
@@ -500,7 +558,7 @@ async function redeemCoinsOption(coinsToRedeem) {
     const data = await res.json();
     if (data.success) {
       showToast(`Redeemed ${coinsToRedeem} coins! +₹${Number(data.cashCredited).toFixed(2)} added 🪙`, "success");
-      await loadUserData();
+      await loadUserData(false, true);
       updateRewardsPage();
     } else {
       showToast(data.message || "Redemption failed", "error");
@@ -604,7 +662,7 @@ async function executeTransfer(e) {
       document.getElementById("transfer-recipient-name").value = "";
       document.getElementById("transfer-amount").value = "";
       document.getElementById("transfer-note").value = "";
-      await loadUserData();
+      await loadUserData(false, true);
       openPaymentSuccessModal({
         amount: amount,
         recipientName: data.recipientName || recipientName,
@@ -668,7 +726,7 @@ async function executeDeposit(e) {
       showToast(data.message || `Added ₹${amount} to your balance`, "success");
       input.value = "";
       closeModal("modal-deposit");
-      await loadUserData();
+      await loadUserData(false, true);
     } else {
       showToast(data.message || "Deposit failed", "error");
     }
@@ -698,7 +756,7 @@ async function executeWithdraw(e) {
       showToast(data.message || `Withdrawn ₹${amount} successfully`, "success");
       input.value = "";
       closeModal("modal-withdraw");
-      await loadUserData();
+      await loadUserData(false, true);
     } else {
       showToast(data.message || "Withdrawal failed", "error");
     }
@@ -732,7 +790,7 @@ async function executeBillPayment(e) {
       refInput.value = "";
       amtInput.value = "";
       closeModal("modal-bill");
-      await loadUserData();
+      await loadUserData(false, true);
     } else {
       showToast(data.message || "Bill payment failed", "error");
     }

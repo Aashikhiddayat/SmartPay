@@ -23,14 +23,14 @@ public class BankFileManager {
             for (Account acc : accounts.values()) {
                 // Format: ACC_TYPE,accNo,name,pin,balance,extraParam
                 if (acc instanceof SavingsAccount) {
-                    bw.write(String.format("SAVINGS,%s,%s,%s,%.2f%n",
+                    bw.write(String.format(java.util.Locale.US, "SAVINGS,%s,%s,%s,%.2f%n",
                             acc.getAccountNumber(), acc.getCustomerName(), acc.getPin(), acc.getBalance()));
                 } else if (acc instanceof CurrentAccount) {
-                    bw.write(String.format("CURRENT,%s,%s,%s,%.2f%n",
+                    bw.write(String.format(java.util.Locale.US, "CURRENT,%s,%s,%s,%.2f%n",
                             acc.getAccountNumber(), acc.getCustomerName(), acc.getPin(), acc.getBalance()));
                 } else if (acc instanceof FixedDepositAccount) {
                     FixedDepositAccount fd = (FixedDepositAccount) acc;
-                    bw.write(String.format("FIXED_DEPOSIT,%s,%s,%s,%.2f,%d,%b%n",
+                    bw.write(String.format(java.util.Locale.US, "FIXED_DEPOSIT,%s,%s,%s,%.2f,%d,%b%n",
                             acc.getAccountNumber(), acc.getCustomerName(), acc.getPin(), acc.getBalance(),
                             fd.getTenureMonths(), fd.isMatured()));
                 }
